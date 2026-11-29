@@ -119,7 +119,7 @@
 
     <div class="card">
       <h3>⬆️ تحديث البرنامج عن بُعد</h3>
-      <div class="sub">اكتب اسم ملف ‎.bin‎ كما رفعته في المستودع الخاص، فينزّله الجهاز في أول لحظة خاملة ويُعيد التشغيل عليه.</div>
+      <div class="sub">اكتب اسم الملف كما رفعته في المستودع الخاص: ‎.bin‎ للأجهزة، و‎.ino.hex‎ للأتميجا. فينزّله الجهاز في أول لحظة خاملة ويُعيد التشغيل عليه.</div>
       <div id="otaWrap"></div>
     </div>
 
@@ -1209,6 +1209,10 @@ function renderReport() {
 
 const BIN_RE = /^[A-Za-z0-9._\-]{1,60}\.bin$/;
 
+const HEX_RE = /^[A-Za-z0-9._\-]{1,60}\.hex$/;
+
+const otaIsHex = k => k === "ota_atmega";
+
 function renderOta() {
     const wrap = $("otaWrap");
     const keep = {};
@@ -1224,7 +1228,7 @@ function renderOta() {
         const s = st?.[o.k] || {};
         const [stName, stCls] = OTA_STATE[s.state] || [ s.state || "لا معلومات بعد", "n" ];
         const prog = typeof s.progress === "number" && s.state === "downloading" ? s.progress : null;
-        html += `<div class="ota">\n      <div class="ota-head"><b>${esc(o.t)}</b><span class="pill ${stCls}">${esc(stName)}</span></div>\n      <div class="ota-line">يعمل الآن: ${s.running ? `<code>${esc(s.running)}</code>` : "—"}\n        ${s.file ? ` · آخر ملف: <code>${esc(s.file)}</code>` : ""}\n        ${want ? ` · المطلوب: <code>${esc(want)}</code>` : ""}</div>\n      ${s.error ? `<div class="ota-line" style="color:var(--red)">${esc(s.error)}</div>` : ""}\n      ${prog !== null ? `<div class="progress"><div style="width:${Math.min(100, prog)}%"></div></div>` : ""}\n      <div class="ota-form">\n        <input data-ota="${o.k}" placeholder="MasterV2.6.4.bin" autocomplete="off" spellcheck="false">\n        <button class="btn btn-primary" data-ota-go="${o.k}" ${cfgLoaded ? "" : "disabled"}>ابدأ التحديث</button>\n        ${want ? `<button class="btn btn-ghost" data-ota-clear="${o.k}">امسح الطلب</button>` : ""}\n      </div>\n    </div>`;
+        html += `<div class="ota">\n      <div class="ota-head"><b>${esc(o.t)}</b><span class="pill ${stCls}">${esc(stName)}</span></div>\n      <div class="ota-line">يعمل الآن: ${s.running ? `<code>${esc(s.running)}</code>` : "—"}\n        ${s.file ? ` · آخر ملف: <code>${esc(s.file)}</code>` : ""}\n        ${want ? ` · المطلوب: <code>${esc(want)}</code>` : ""}</div>\n      ${s.error ? `<div class="ota-line" style="color:var(--red)">${esc(s.error)}</div>` : ""}\n      ${prog !== null ? `<div class="progress"><div style="width:${Math.min(100, prog)}%"></div></div>` : ""}\n      <div class="ota-form">\n        <input data-ota="${o.k}" placeholder="${otaIsHex(o.k) ? "MasterV1.7.ino.hex" : "MasterV2.6.4.bin"}" autocomplete="off" spellcheck="false">\n        <button class="btn btn-primary" data-ota-go="${o.k}" ${cfgLoaded ? "" : "disabled"}>ابدأ التحديث</button>\n        ${want ? `<button class="btn btn-ghost" data-ota-clear="${o.k}">امسح الطلب</button>` : ""}\n      </div>\n    </div>`;
     }
     wrap.innerHTML = html;
     wrap.querySelectorAll("input[data-ota]").forEach(i => {
@@ -1238,8 +1242,8 @@ function renderOta() {
         const k = b.dataset.otaGo, o = SYSTEMS[sys].ota.find(x => x.k === k);
         const inp = wrap.querySelector(`input[data-ota="${k}"]`);
         const file = inp.value.trim();
-        if (!BIN_RE.test(file)) {
-            toast("اسم الملف يجب أن ينتهي بـ ‎.bin‎ وأن يخلو من المسافات والحروف العربية.", "err");
+        if (otaIsHex(k) ? !HEX_RE.test(file) : !BIN_RE.test(file)) {
+            toast(otaIsHex(k) ? "ملف الأتميجا يجب أن ينتهي بـ ‎.hex‎ (من Export Compiled Binary، لا with_bootloader)، وأن يخلو من المسافات والحروف العربية." : "اسم الملف يجب أن ينتهي بـ ‎.bin‎ وأن يخلو من المسافات والحروف العربية.", "err");
             inp.focus();
             return;
         }
