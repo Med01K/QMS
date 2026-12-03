@@ -1,10 +1,14 @@
 <!DOCTYPE html>
-<!-- booking-qr.html: نسخة من index.html مع رمز QR لرمز الاستلام (لقراءته بكاميرا الموزع الآلي) -->
+<!-- index-v2.html: نسخة مُعاد تصميمها من index.html (مراجعة UX 2026-12-03). index.html الأصلية لم تُمسّ.
+     لتشغيل الوضع الليلي أو إيقافه: ابحث عن ENABLE_DARK_MODE (في آخر <head>) واجعلها true أو false. -->
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#e8f0ff">
+<!-- [V2] صفحة تجريبية: لا تُفهرَس في محركات البحث. احذف هذا السطر إذا صارت هي الصفحة الرئيسية -->
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#151A5D" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0e2e" media="(prefers-color-scheme: dark)">
 
 <meta name="description" content="حجز تذكرة الطابور في مكتب بريد حي الأمل ومتابعة دورك وإشعارك عند اقترابه.">
 
@@ -46,14 +50,18 @@
     --secondary: #252d87;
     --yellow: #F6BE29;
     --yellow-dark: #cf9a11;
-    --personal-crimson: #b91c1c; /* لون مميز وواضح لعدد الأشخاص قبلك بعد الحجز */
+    /* [V2] الأحمر للأخطاء وحدها: عدد «قبلك» صار بلون الهوية */
+    --personal-crimson: var(--ink);
     --personal-label: #991b1b;
-    --green: #16a34a;
-    --red: #dc2626;
+    --green: #15803d;   /* [V2] أغمق: تباين 5:1 على الأبيض */
+    --red: #b91c1c;     /* [V2] للأخطاء فقط */
     --background: #f4f6fa;
     --white: #ffffff;
+    --surface: #ffffff;       /* [V2] خلفية البطاقات (تتغير في الوضع الليلي) */
+    --surface-2: #f8fafc;     /* [V2] خلفية ثانوية داخل البطاقات */
+    --ink: #151A5D;           /* [V2] لون النصوص والأرقام بلون الهوية (يفتح في الوضع الليلي) */
     --text: #1e293b;
-    --muted: #64748b;
+    --muted: #475569;   /* [V2] أغمق من #64748b: قراءة أريح على #f4f6fa */
     --border: #e2e8f0;
 }
 
@@ -66,56 +74,41 @@
 /* ========================================================
    الخط العام للغة الفرنسية والافتراضية
 ======================================================== */
+/* [V2] خط واحد (Cairo يدعم العربية واللاتينية) للغتين، وسلّم أوزان واضح:
+   النصوص 500 · التسميات 600 · العناوين والأزرار 700 · الأرقام الكبيرة 800 */
 body {
-    font-family: Arial, Helvetica, sans-serif;
-    /* [OLD-STYLE] هالة زرقاء خفيفة من الأعلى تتلاشى إلى الرمادي: إحساس بالضوء والنظافة */
-    background-color: var(--background);
-    background-image: radial-gradient(1200px 600px at 50% -10%, #e8f0ff, var(--background));
-    background-repeat: no-repeat;
+    font-family: 'Cairo', Arial, Helvetica, sans-serif;
+    font-weight: 500;
+    line-height: 1.6;
+    background: var(--background);
     color: var(--text);
     min-height: 100vh;
     transition: direction 0.2s;
 }
 
-/* ========================================================
-   تطبيق الخط العربي الخشن مع استثناء العناصر المحددة
-======================================================== */
-/* [OLD-STYLE 2026-12-03] هرمية الأوزان كالموقع القديم: لا يكون كل شيء عريضاً.
-   النص العادي 500، والنص المهم 600، والعناوين والأزرار فقط 800. */
 body[dir="rtl"] {
-    font-family: 'Cairo', Arial, sans-serif;
-    font-weight: 500;
     text-align: right;
 }
 
-/* العناوين والأزرار الرئيسية فقط تكون عريضة وواضحة */
-body[dir="rtl"] h2,
-body[dir="rtl"] h3,
-body[dir="rtl"] .btn-primary,
-body[dir="rtl"] .btn-google-reserve,
-body[dir="rtl"] .btn-rebook,
-body[dir="rtl"] strong {
-    font-family: 'Cairo', sans-serif;
-    font-weight: 800;
-    letter-spacing: -0.3px;
-}
-
-/* التسميات الثانوية (فوق الأرقام): أخف ورمادية حتى يبرز الرقم وحده */
-body[dir="rtl"] .section-title,
-body[dir="rtl"] .ticket-label {
+h2, h3,
+.btn-primary,
+.btn-google-reserve,
+.btn-rebook,
+strong {
     font-family: 'Cairo', sans-serif;
     font-weight: 700;
-    letter-spacing: 0;
 }
 
-body[dir="rtl"] p:not(#headerSubtitle),
-body[dir="rtl"] span:not(.user-badge-name):not(#lblLogout),
-body[dir="rtl"] .ticket-status,
-body[dir="rtl"] .alert-title,
-body[dir="rtl"] .queue-footer,
-body[dir="rtl"] .alert-options,
-body[dir="rtl"] footer {
+.section-title,
+.ticket-label,
+.queue-footer,
+.alert-options {
     font-weight: 600;
+}
+
+.ticket-status,
+.alert-title {
+    font-weight: 700;
 }
 
 /* ========================================================
@@ -125,8 +118,8 @@ body[dir="rtl"] footer {
 body[dir="rtl"] .user-badge-name {
     font-family: 'Cairo', Arial, sans-serif !important;
     font-size: 13.5px !important;
-    font-weight: 700 !important; /* ليس خشناً */
-    color: var(--primary);
+    font-weight: 600 !important; /* ليس خشناً */
+    color: var(--ink);
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -166,12 +159,13 @@ body[dir="rtl"] .reservation-code {
     font-variant-numeric: tabular-nums;
 }
 
-/* [OLD-STYLE] رأس فاتح بلا كتلة داكنة: لا شيء ينافس الرقم الحالي */
 header {
-    background: transparent;
-    color: var(--primary);
+    background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+    color: white;
     text-align: center;
-    padding: 12px 15px 4px;   /* [UI-COMPACT] رأس أقصر: زر الحجز يظهر من أول نظرة */
+    padding: 12px 15px 8px;   /* [UI-COMPACT] رأس أقصر: زر الحجز يظهر من أول نظرة */
+    box-shadow: 0 4px 15px rgba(21, 26, 93, 0.25);
+    border-bottom: 3px solid var(--yellow);
     position: relative;
 }
 
@@ -184,9 +178,8 @@ header {
     right: 15px;
     display: inline-flex;
     flex-direction: row !important;
-    background: #ffffff;
-    border: 1px solid var(--border);
-    box-shadow: 0 1px 3px rgba(16, 24, 40, 0.06);
+    background: rgba(255, 255, 255, 0.14);
+    border: 1px solid rgba(255, 255, 255, 0.22);
     border-radius: 22px;
     padding: 3px;
     gap: 3px;
@@ -204,8 +197,10 @@ body[dir="rtl"] .lang-btn {
     line-height: 1 !important;
     background: transparent;
     border: none;
-    color: var(--muted);
-    padding: 6px 13px !important;
+    color: rgba(255, 255, 255, 0.85);
+    position: relative;
+    min-width: 38px;
+    padding: 6px 11px !important;   /* [V2] شكل صغير أنيق؛ مساحة اللمس تكبر بطبقة غير مرئية (::after) */
     border-radius: 18px !important;
     cursor: pointer;
     transition: all 0.2s ease;
@@ -215,44 +210,42 @@ body[dir="rtl"] .lang-btn {
     justify-content: center;
 }
 
-.lang-btn:hover { color: var(--primary); }
+.lang-btn:hover { color: #ffffff; }
 
 .lang-btn.active,
 body[dir="rtl"] .lang-btn.active {
-    background: var(--primary) !important;
-    color: #ffffff !important;
-    box-shadow: 0 2px 6px rgba(21, 26, 93, 0.25);
+    background: #ffffff !important;
+    color: var(--primary) !important;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
 }
 
 .header-logo {
     max-height: 68px;
     width: auto;
-    /* الشعار نفسه بخلفية بيضاء: إطار أبيض ناعم يدمجه مع الخلفية الفاتحة */
     background: var(--white);
     padding: 6px 14px;
-    border-radius: 14px;
-    border: 1px solid #eaedf5;
-    box-shadow: 0 6px 18px rgba(17, 24, 39, 0.06);
+    border-radius: 12px;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.22);
     margin: 0 auto 8px auto;
     display: block;
     object-fit: contain;
 }
 
 header p {
-    font-size: 14px;
-    font-weight: 700;
-    color: var(--primary);
+    font-size: 13.5px;
+    opacity: 0.85;
     letter-spacing: 0.3px;
     line-height: 1.2;
     margin: 0;
 }
 
 body[dir="rtl"] #headerSubtitle {
-    font-size: 15px !important;
-    font-weight: 700 !important;
+    font-size: 13px !important;
+    font-weight: 600 !important;
     letter-spacing: 0 !important;
     line-height: 1.2 !important;
     margin-top: 0 !important;
+    opacity: 0.85;
 }
 
 .container {
@@ -276,7 +269,7 @@ body[dir="rtl"] #headerSubtitle {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    background: #ffffff;
+    background: var(--surface);
     border: 1px solid var(--border);
     border-radius: 50px;
     padding: 5px 14px 5px 6px;
@@ -307,29 +300,31 @@ body[dir="ltr"] .user-badge {
     background: #f1f5f9;
 }
 
+/* [V2] الخروج فعل ثانوي ونادر: رابط رمادي هادئ لا زر أحمر */
 .btn-logout {
     width: auto !important;
+    min-height: 40px;
     padding: 6px 12px !important;
     border-radius: 20px !important;
-    background: #fee2e2 !important;
-    color: #991b1b !important;
+    background: transparent !important;
+    color: var(--muted) !important;
     display: inline-flex !important;
     align-items: center;
     justify-content: center;
-    gap: 5px;
+    gap: 6px;
     flex-shrink: 0;
-    border: 1px solid #fecaca !important;
+    border: none !important;
     cursor: pointer;
     transition: all 0.2s;
 }
 
 .btn-logout:hover {
-    background: #fecaca !important;
-    color: #7f1d1d !important;
+    background: var(--surface-2) !important;
+    color: var(--red) !important;
 }
 
 .card {
-    background: white;
+    background: var(--surface);
     border-radius: 18px;
     padding: 20px 18px;
     margin-bottom: 14px;
@@ -351,7 +346,7 @@ body[dir="ltr"] .user-badge {
     text-align: center;
     font-size: 90px;
     font-weight: 800;
-    color: var(--primary);
+    color: var(--ink);
     margin: 15px 0 5px;
     line-height: 1.1;
 }
@@ -367,11 +362,11 @@ body[dir="ltr"] .user-badge {
     transition: all 0.3s ease;
 }
 
-/* تنسيق عدد المنتظرين العام قبل الحجز (باللون الذهبي) */
+/* [V2] عدد المنتظرين بلون الهوية الثانوي: الأصفر على الأبيض كان بتباين 2.5:1 فقط */
 .waiting-number {
     font-size: 55px;
-    font-weight: bold;
-    color: var(--yellow-dark);
+    font-weight: 800;
+    color: var(--secondary);
     margin-top: 10px;
     line-height: 1.1;
     transition: color 0.3s ease;
@@ -419,7 +414,7 @@ body[dir="ltr"] .user-badge {
 .queue-footer {
     margin: 16px -18px -20px -18px;
     padding: 10px 18px;
-    background: #f8fafc;
+    background: var(--surface-2);
     border-top: 1px solid var(--border);
     border-bottom-left-radius: 18px;
     border-bottom-right-radius: 18px;
@@ -445,7 +440,7 @@ body[dir="ltr"] .user-badge {
 .status-dot.warning { background: var(--yellow); }
 
 .reservation-card { text-align: center; }
-.reservation-card h2 { font-size: 20px; color: var(--primary); margin-bottom: 6px; }
+.reservation-card h2 { font-size: 20px; color: var(--ink); margin-bottom: 6px; }
 .reservation-card p { color: var(--muted); font-size: 14px; line-height: 1.7; margin-bottom: 14px; }
 
 button {
@@ -474,35 +469,46 @@ button:disabled { opacity: 0.55; cursor: not-allowed; }
     background: var(--primary-dark);
 }
 
-/* زر الحجز المباشر عبر Google — [2026-11-24] التصميم A: أبيض بسيط، خط أخف، نص في سطر واحد */
+/* [V2] زر الحجز عبر Google هو أهم زر في الموقع: بلون الهوية، وشعار Google في دائرة بيضاء */
 .btn-google-reserve {
-    background: #ffffff !important;
-    color: #1f2937 !important;
-    border: 1px solid #d6dbe4 !important;
-    box-shadow: 0 1px 3px rgba(16, 24, 40, 0.08) !important;
+    background: var(--primary) !important;
+    color: #ffffff !important;
+    border: none !important;
+    box-shadow: 0 6px 16px rgba(21, 26, 93, 0.28) !important;
     display: flex !important;
     align-items: center;
     justify-content: center;
-    gap: 10px;
-    padding: 14px 16px !important;
-    border-radius: 12px;
+    gap: 12px;
+    min-height: 56px;
+    padding: 10px 16px !important;
+    border-radius: 14px;
 }
 
 .btn-google-reserve span,
 body[dir="rtl"] .btn-google-reserve,
 body[dir="rtl"] .btn-google-reserve span {
     font-family: 'Cairo', Arial, sans-serif !important;
-    font-weight: 600 !important;
-    font-size: 15.5px !important;
+    font-weight: 700 !important;
+    font-size: 16px !important;
     letter-spacing: 0 !important;
     white-space: nowrap;
 }
 
-.btn-google-reserve:hover:not(:disabled) {
-    background: #f8fafc !important;
-    border-color: #b8c1cf !important;
-    box-shadow: 0 2px 6px rgba(16, 24, 40, 0.10) !important;
+.btn-google-reserve .google-icon {
+    width: 32px;
+    height: 32px;
+    padding: 6px;
+    background: #ffffff;
+    border-radius: 50%;
+    box-sizing: border-box;
 }
+
+.btn-google-reserve:hover:not(:disabled) {
+    background: var(--primary-dark) !important;
+    box-shadow: 0 8px 20px rgba(21, 26, 93, 0.34) !important;
+}
+.btn-google-reserve:active:not(:disabled),
+.btn-primary:active:not(:disabled) { transform: translateY(1px); }
 
 /* [BOOKING-PRINTER] الطابعة غير متصلة: قسم الحجز وزر «حجز تذكرة جديدة» لا يظهران */
 .booking-closed { display: none !important; }
@@ -916,11 +922,13 @@ footer {
 
 .track-margin { text-align: center; margin-bottom: 14px; }
 .track-margin-label { display: block; font-size: 13px; color: #334155; margin-bottom: 8px; }
-.track-chips { display: inline-flex; flex-wrap: wrap; justify-content: center; gap: 8px; direction: ltr; }
+/* [V2] بلا direction: ltr — في العربية تبدأ الأرقام الصغيرة من اليمين */
+.track-chips { display: inline-flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
 .track-chip,
 body[dir="rtl"] .track-chip {
     width: auto;
-    min-width: 46px;
+    min-width: 48px;
+    min-height: 44px;   /* [V2] مساحة لمس 44px */
     padding: 8px 12px;
     border-radius: 999px;
     font-family: Arial, Helvetica, sans-serif !important;
@@ -1180,7 +1188,7 @@ body[dir="rtl"] .track-notif-btn.retry:hover { background: #fef3c7; }
 .track-card.is-active .track-active-margin { margin: 8px 0 0; }
 .track-card.is-active .track-margin-label { margin-bottom: 8px; }
 .track-card.is-active .track-chip,
-body[dir="rtl"] .track-card.is-active .track-chip { min-width: 42px; padding: 6px 10px; font-size: 14px; border-radius: 10px; box-shadow: none; }
+body[dir="rtl"] .track-card.is-active .track-chip { min-width: 44px; min-height: 40px; padding: 6px 10px; font-size: 14px; border-radius: 10px; box-shadow: none; }
 /* [TRACK-BTN] «إيقاف التتبع»: زر كامل العرض، أبيض بإطار وردي خفيف ونص أحمر هادئ */
 .track-card.is-active .btn-ghost,
 body[dir="rtl"] .track-card.is-active .btn-ghost {
@@ -1212,7 +1220,250 @@ body[dir="rtl"] .track-card.is-active.ph-done .btn-ghost:hover { background: var
     .track-stub::before, .track-stub::after { top: 118px; }
     .track-input { font-size: 40px; }
 }
+
+/* ========================================================
+   [V2] إضافات إعادة التصميم (2026-12-03)
+======================================================== */
+.lang-switcher { top: 12px; }
+/* [V2] الزر يبدو صغيراً، لكن منطقة الضغط أكبر منه بـ 8px من الأعلى والأسفل */
+.lang-btn::after { content: ""; position: absolute; inset: -8px -2px; }
+@media (max-width: 480px) {
+    .lang-switcher { top: 10px; right: 10px; padding: 2px; gap: 2px; }
+    .lang-btn, body[dir="rtl"] .lang-btn { font-size: 11.5px !important; padding: 5px 10px !important; min-width: 34px; }
+}
+
+/* ---- حالة «النظام غير متصل» ---- */
+.offline-state { display: none; text-align: center; padding: 6px 4px 2px; }
+#queueSection.q-offline .queue-grid { display: none; }
+#queueSection.q-offline .offline-state { display: block; animation: fadeIn 0.25s ease-out; }
+.offline-ico {
+    width: 56px; height: 56px; margin: 0 auto 12px; border-radius: 50%;
+    background: #fff7e0; color: var(--yellow-dark);
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: inset 0 0 0 1px rgba(207, 154, 17, 0.25);
+}
+.offline-ico svg { width: 28px; height: 28px; }
+.offline-state h2 { font-size: 19px; color: var(--ink); margin-bottom: 6px; line-height: 1.4; }
+.offline-state p { font-size: 14px; color: var(--muted); line-height: 1.8; }
+.offline-state .offline-hours {
+    display: inline-block; margin-top: 10px; padding: 6px 14px; border-radius: 999px;
+    background: var(--surface-2); border: 1px solid var(--border); color: var(--ink); font-weight: 600;
+}
+.offline-state .offline-auto { margin-top: 8px; font-size: 12.5px; }
+body.sys-offline #reservationSection,
+body.sys-offline #userBadgeSection { display: none !important; }
+
+/* ---- قبل أول رد من الخادم: الأرقام تنبض بهدوء بدل شَرطات جامدة ---- */
+#queueSection.q-loading .current-number,
+#queueSection.q-loading .waiting-number { animation: q-pulse 1.4s ease-in-out infinite; }
+@keyframes q-pulse { 0%, 100% { opacity: 0.3; } 50% { opacity: 0.75; } }
+
+/* ---- نبضة عند تقدّم الرقم الحالي ---- */
+.current-number.bump { animation: num-bump 0.6s ease-out; }
+@keyframes num-bump {
+    0% { transform: scale(1); }
+    30% { transform: scale(1.08); color: var(--secondary); }
+    100% { transform: scale(1); }
+}
+@media (prefers-reduced-motion: reduce) {
+    .current-number.bump,
+    #queueSection.q-loading .current-number,
+    #queueSection.q-loading .waiting-number { animation: none; }
+}
+
+/* ---- «كيف يعمل؟» ---- */
+#howSection { order: 8; }
+#howSection.is-hidden { display: none; }
+.how-card h2 { font-size: 17px; color: var(--ink); margin-bottom: 16px; text-align: center; }
+.how-steps { list-style: none; display: grid; gap: 16px; counter-reset: how; }
+.how-steps li { display: flex; gap: 14px; align-items: flex-start; counter-increment: how; }
+.how-ico {
+    position: relative; width: 42px; height: 42px; flex-shrink: 0; border-radius: 12px;
+    background: #eef0fb; color: var(--primary);
+    display: flex; align-items: center; justify-content: center;
+}
+.how-ico svg { width: 21px; height: 21px; }
+.how-ico::after {
+    content: counter(how);
+    position: absolute; top: -6px; inset-inline-end: -6px;
+    width: 19px; height: 19px; border-radius: 50%;
+    background: var(--yellow); color: var(--primary-dark);
+    font: 700 11px/19px Arial, sans-serif; text-align: center;
+    box-shadow: 0 0 0 2px var(--surface);
+}
+.how-steps strong { display: block; font-size: 15px; color: var(--ink); line-height: 1.5; }
+.how-steps p { font-size: 13.5px; color: var(--muted); line-height: 1.7; }
+
+/* ---- بطاقة التنبيه بعد الحجز: سطر واحد كبير قابل للضغط ---- */
+.alert-box {
+    padding: 0; overflow: hidden; border-radius: 16px;
+    background: #eef0fb; border: 1.5px solid #c9cef0;
+    transition: background 0.25s, border-color 0.25s;
+}
+.alert-header {
+    display: flex; align-items: center; gap: 12px; padding: 14px;
+    cursor: pointer; -webkit-tap-highlight-color: transparent;
+}
+.alert-header:has(input:focus-visible) { outline: 3px solid var(--yellow); outline-offset: -3px; border-radius: 16px; }
+.alert-ico {
+    width: 42px; height: 42px; flex-shrink: 0; border-radius: 12px;
+    background: var(--primary); color: #ffffff;
+    display: flex; align-items: center; justify-content: center;
+    transition: background 0.25s;
+}
+.alert-ico svg { width: 22px; height: 22px; }
+.alert-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.alert-box .alert-title { font-size: 16px; color: var(--ink); }
+.alert-sub { font-size: 12.5px; color: var(--muted); font-weight: 500; line-height: 1.5; }
+.alert-box .alert-options {
+    display: block; margin: 0; padding: 12px 14px 14px;
+    border-top: 1px solid #d7dbf3; text-align: center;
+}
+.alert-box input:checked + .slider { background-color: var(--green); }
+.alert-select { display: none; }   /* القائمة الأصلية مخفية: الشرائح تكتب فيها */
+@supports selector(:has(*)) {
+    .alert-box:not(:has(#alertToggle:checked)) .alert-options { display: none; }
+    .alert-box:has(#alertToggle:checked) { background: #f0fdf4; border-color: #bbf7d0; }
+    .alert-box:has(#alertToggle:checked) .alert-ico { background: var(--green); }
+    .alert-box:has(#alertToggle:checked) .alert-options { border-top-color: #bbf7d0; }
+}
+
+/* ---- سطر الهامش: «نبّهني حين يبقى قبلي: 10 أشخاص» ---- */
+.alert-margin-row,
+.track-margin-row {
+    display: flex; flex-wrap: wrap; justify-content: center; align-items: center;
+    gap: 6px; margin-bottom: 10px; font-size: 13px; color: #334155;
+}
+.track-margin-row .track-margin-label { display: inline; margin: 0; }
+.margin-sel,
+.track-margin-row .track-margin-unit {
+    display: inline-block; margin: 0; padding: 2px 10px; border-radius: 999px;
+    background: #fff7e0; border: 1px solid #f3d27a; color: var(--ink);
+    font-size: 13px; font-weight: 700;
+}
+.track-card.is-active .track-margin-row { margin-bottom: 8px; }
+
+/* ---- أيقونات SVG بدل الرموز التعبيرية ---- */
+.modal-icon { display: flex; justify-content: center; color: var(--primary); }
+.modal-icon svg { width: 56px; height: 56px; }
+.modal-icon-danger { color: var(--red); }
+.track-notif-ico { color: var(--muted); display: inline-flex; }
+.track-notif-ico svg { width: 18px; height: 18px; display: block; }
+.track-notif.on .track-notif-ico { color: var(--green); }
+.track-notif.warn .track-notif-ico { color: #b45309; }
+
+/* ========================================================
+   [V2] الوضع الليلي: يتبع إعداد الهاتف تلقائياً. رمز QR يبقى أسود على أبيض.
+======================================================== */
+@media (prefers-color-scheme: dark) {
+    :root {
+        --background: #0b0e1f;
+        --surface: #151935;
+        --surface-2: #1b2042;
+        --ink: #e3e6ff;
+        --text: #e2e8f0;
+        --muted: #a3acc4;
+        --border: #2a3060;
+        --secondary: #aeb6ff;
+        --green: #4ade80;
+        --red: #f87171;
+    }
+    html { color-scheme: dark; }
+    .card { border-color: #232857; box-shadow: 0 5px 20px rgba(0, 0, 0, 0.35); }
+    .user-badge { border-color: var(--border); }
+
+    /* نصوص كانت بلون الهوية الداكن */
+    .ticket-number, .reservation-code, .track-head h2, .modal-card h3,
+    .track-input, .tk-badge, .track-chip, .alert-title { color: var(--ink); }
+    .ticket-title-dark, .ticket-title-blue { color: var(--ink) !important; }
+    .reservation-card p, .modal-card p, #lblPermDeniedMsg { color: var(--muted) !important; }
+    .qr-lead, .track-margin-label, .alert-margin-row, .track-margin-row, .track-notif-txt { color: var(--text); }
+
+    /* الأزرار الرئيسية: أزرق أفتح يبرز على البطاقات الداكنة */
+    .btn-primary, .btn-rebook, .modal-btn, .track-notif-btn,
+    .btn-google-reserve { background: #3f49c9 !important; box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35) !important; }
+    .btn-primary:not(:disabled):hover, .btn-rebook:not(:disabled):hover, .modal-btn:hover,
+    .btn-google-reserve:hover:not(:disabled) { background: #343db0 !important; }
+    .btn-ghost { border-color: var(--border); color: var(--muted); }
+    .track-card.is-active .btn-ghost,
+    body[dir="rtl"] .track-card.is-active .btn-ghost { background: transparent; border-color: #5b1d1d; color: #fca5a5; }
+
+    /* التذكرة */
+    .ticket-frame { background: rgba(246, 190, 41, 0.06); }
+    .code-sep { background: rgba(246, 190, 41, 0.25); }
+    .ticket-status, .ticket-status.confirmed { background: #2a2110; color: #fcd34d; border-color: #4a3a12; }
+    .ticket-status.arrived   { background: #0f2a1a; color: #86efac; border-color: #14532d; }
+    .ticket-status.called    { background: #1b2042; color: #c7cdfa; border-color: #2a3060; }
+    .ticket-status.skipped,
+    .ticket-status.rejected  { background: #2a1215; color: #fca5a5; border-color: #5b1d1d; }
+    .ticket-status.completed { background: #1e2533; color: #cbd5e1; border-color: #334155; }
+    .error-message, .warning-banner { background: #2a1215; color: #fca5a5; border-color: #5b1d1d; }
+
+    /* التنبيه */
+    .alert-box { background: #1b2042; border-color: #2f3670; }
+    .alert-ico { background: #3f49c9; }
+    .alert-box .alert-options { border-top-color: #2f3670; }
+    .alert-box:has(#alertToggle:checked) { background: #0f2a1a; border-color: #14532d; }
+    .alert-box:has(#alertToggle:checked) .alert-options { border-top-color: #14532d; }
+    .alert-box:has(#alertToggle:checked) .alert-ico { background: #15803d; }
+    .slider { background-color: #475569; }
+    .margin-sel, .track-margin-row .track-margin-unit,
+    .tk-badge, .offline-ico, .track-icon { background: #2a2310; border-color: #5c4a14; }
+    .track-icon { color: var(--yellow); }
+
+    /* الشرائح والإدخال */
+    .track-chip, body[dir="rtl"] .track-chip { background: var(--surface-2); border-color: #343a6e; color: var(--ink); }
+    .track-chip.active, body[dir="rtl"] .track-chip.active { background: var(--yellow); color: #151A5D; border-color: var(--yellow); }
+    .track-input { background: var(--surface-2); border-color: var(--border); }
+    .track-input:focus { background: #1f1d14; }
+    .track-input::placeholder { color: #4b5280; }
+
+    /* التتبّع */
+    .track-stub::before, .track-stub::after { background: var(--surface); }
+    .tk-bar { background: #262b55; }
+    .waiting-box.ph-soon .tk-hint, .waiting-box.ph-next .tk-hint { color: #fcd34d; }
+    .waiting-box.ph-turn .tk-hint { color: #86efac; }
+    .waiting-box.ph-offline .tk-hint { color: #fca5a5; }
+    .track-notif { background: var(--surface-2); }
+    .track-notif.on { background: #0f2a1a; border-color: #14532d; }
+    .track-notif.on .track-notif-txt { color: #86efac; }
+    .track-notif.warn, .track-card.is-active .track-notif.warn { background: #2a2110; border-color: #5c4a14; }
+    .track-notif.warn .track-notif-txt { color: #fcd34d; }
+    .track-notif-btn.retry, body[dir="rtl"] .track-notif-btn.retry { background: transparent !important; color: #fcd34d; }
+    .track-status { background: #1b2042; color: #c7cdfa; border-color: #2a3060; }
+
+    /* «كيف يعمل؟» والنوافذ */
+    .how-ico { background: #1f2550; color: #c7cdfa; }
+    .modal-card, .ts-wrap.show .ts-card { background: var(--surface); }
+    .modal-icon { color: var(--ink); }
+    .modal-icon-danger { color: var(--red); }
+}
 </style>
+<script>
+/* ========================================================
+   [V2] مفتاح الوضع الليلي — للمطوّر فقط (لا يظهر للزائر)
+   true  = الوضع الليلي يعمل تلقائياً إذا كان هاتف الزائر على الوضع الداكن
+   false = الموقع يبقى دائماً على الوضع النهاري، أياً كان إعداد الهاتف
+======================================================== */
+var ENABLE_DARK_MODE = false;
+
+(function () {
+    if (ENABLE_DARK_MODE) return;
+    // تعطيل كتلة @media (prefers-color-scheme: dark) في الـ CSS أعلاه، قبل أن تُرسم الصفحة
+    var sheets = document.styleSheets;
+    for (var s = 0; s < sheets.length; s++) {
+        var rules;
+        try { rules = sheets[s].cssRules; } catch (e) { continue; }   // أوراق خارجية (Google Fonts) لا تُقرأ
+        for (var i = 0; i < rules.length; i++) {
+            var r = rules[i];
+            if (r.media && /prefers-color-scheme:\s*dark/.test(r.media.mediaText)) r.media.mediaText = "not all";
+        }
+    }
+    // لون شريط المتصفح في الهاتف يبقى أزرق الهوية
+    var metas = document.querySelectorAll('meta[name="theme-color"]');
+    for (var m = 0; m < metas.length; m++) { metas[m].setAttribute("content", "#151A5D"); metas[m].removeAttribute("media"); }
+})();
+</script>
 </head>
 
 <body dir="rtl">
@@ -1267,6 +1518,17 @@ body[dir="rtl"] .track-card.is-active.ph-done .btn-ghost:hover { background: var
         </div>
       </div>
 
+        <!-- [V2] حالة «النظام غير متصل»: شرح واضح بدل الشَّرطات والزر المعطّل -->
+        <div class="offline-state" id="offlineState">
+            <div class="offline-ico" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+            </div>
+            <h2 id="lblOfflineTitle">الحجز عن بُعد متوقف الآن</h2>
+            <p id="lblOfflineDesc">نظام الطابور في المكتب غير متصل حالياً، وقد يكون المكتب خارج أوقات العمل.</p>
+            <p class="offline-hours" id="lblOfflineHours"></p>
+            <p class="offline-auto" id="lblOfflineAuto">ستتحدّث هذه الصفحة وحدها فور عودة الخدمة.</p>
+        </div>
+
         <div class="queue-footer">
             <span class="status-dot" id="statusDot"></span>
             <span id="connectionStatus">جارٍ الاتصال...</span>
@@ -1289,10 +1551,13 @@ body[dir="rtl"] .track-card.is-active.ph-done .btn-ghost:hover { background: var
             <label class="track-field-label" for="trackInput" id="lblTrackInput">رقم التذكرة</label>
             <input type="text" id="trackInput" class="track-input" inputmode="numeric" pattern="[0-9]*" maxlength="3" placeholder="000" autocomplete="off" enterkeyhint="go">
 
+            <!-- [V2] المعدود في سطر العنوان («نبّهني عندما يبقى قبلي: 10 أشخاص») لا معلّقاً تحت الشرائح -->
             <div class="track-margin">
-                <span class="track-margin-label" id="lblTrackMargin">نبّهني عندما يبقى قبلي</span>
+                <div class="track-margin-row">
+                    <span class="track-margin-label" id="lblTrackMargin">نبّهني عندما يبقى قبلي</span>
+                    <b class="margin-sel track-margin-unit" id="lblTrackMarginUnit">10 أشخاص</b>
+                </div>
                 <div class="track-chips" data-track-chips></div>
-                <span class="track-margin-unit" id="lblTrackMarginUnit">أشخاص</span>
             </div>
 
             <button type="button" class="btn-primary btn-track" id="trackStartBtn">
@@ -1326,14 +1591,16 @@ body[dir="rtl"] .track-card.is-active.ph-done .btn-ghost:hover { background: var
             <div class="track-status" id="trackStatus"></div>
 
             <div class="track-margin track-active-margin">
-                <span class="track-margin-label" id="lblTrackMargin2">نبّهني عندما يبقى قبلي</span>
+                <div class="track-margin-row">
+                    <span class="track-margin-label" id="lblTrackMargin2">نبّهني عندما يبقى قبلي</span>
+                    <b class="margin-sel track-margin-unit" id="lblTrackMarginUnit2">10 أشخاص</b>
+                </div>
                 <div class="track-chips" data-track-chips></div>
-                <span class="track-margin-unit" id="lblTrackMarginUnit2">أشخاص</span>
             </div>
 
             <!-- [TRACK-NOTIF-POS] حالة الإشعارات تحت اختيار الهامش لا فوقه -->
             <div class="track-notif" id="trackNotif">
-                <span class="track-notif-ico" id="trackNotifIco">🔕</span>
+                <span class="track-notif-ico" id="trackNotifIco"></span>
                 <span class="track-notif-txt" id="trackNotifTxt"></span>
                 <button type="button" class="track-notif-btn" id="trackNotifBtn">تفعيل</button>
             </div>
@@ -1353,7 +1620,7 @@ body[dir="rtl"] .track-card.is-active.ph-done .btn-ghost:hover { background: var
     </section>
 
     <section class="card ticket-card" id="ticketSection">
-        <h2 id="ticketTitle" class="ticket-title-yellow">تمّ حجز رقمك</h2>
+        <h2 id="ticketTitle" class="ticket-title-green">تمّ حجز رقمك</h2>
 
         <!-- [UI-DESIGN] إطار بسيط واحد: رقم التذكرة، ثم (عند وجود رمز صالح) رمز الاستلام ورمز QR -->
         <div class="ticket-frame">
@@ -1375,19 +1642,27 @@ body[dir="rtl"] .track-card.is-active.ph-done .btn-ghost:hover { background: var
         </div>
         <div class="qr-lead" id="qrLead"></div>
 
-        <div class="ticket-status" id="myStatus"></div>
-
+        <!-- [V2] التنبيه هو الخطوة التالية الأهم بعد الحجز: صعد فوق رسالة الحالة،
+             والسطر كله قابل للضغط (label)، والخيارات لا تظهر إلا بعد التفعيل -->
         <div class="alert-box" id="alertBox">
-            <div class="alert-header">
-                <span class="alert-title" id="lblAlertTitle">🔔 تفعيل التنبيهات</span>
-                <label class="switch" title="تفعيل / تعطيل">
+            <label class="alert-header" for="alertToggle">
+                <span class="alert-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg></span>
+                <span class="alert-text">
+                    <span class="alert-title" id="lblAlertTitle">نبّهني قبل دوري</span>
+                    <span class="alert-sub" id="lblAlertSub">يصلك إشعار على هاتفك حين يقترب دورك.</span>
+                </span>
+                <span class="switch">
                     <input type="checkbox" id="alertToggle">
                     <span class="slider"></span>
-                </label>
-            </div>
+                </span>
+            </label>
             <div class="alert-options" id="alertOptionsArea">
-                <span id="lblAlertMargin">نبّهني حين يبقى قبلي:</span>
-                <select id="alertMarginSelect" class="alert-select">
+                <div class="alert-margin-row">
+                    <span id="lblAlertMargin">نبّهني حين يبقى قبلي:</span>
+                    <b class="margin-sel" id="alertMarginSel"></b>
+                </div>
+                <div class="track-chips alert-chips" id="alertChips"></div>
+                <select id="alertMarginSelect" class="alert-select" aria-hidden="true" tabindex="-1">
                     <option value="2">شخصان</option>
                     <option value="5">5 أشخاص</option>
                     <option value="10" selected>10 أشخاص</option>
@@ -1397,6 +1672,8 @@ body[dir="rtl"] .track-card.is-active.ph-done .btn-ghost:hover { background: var
             </div>
         </div>
 
+        <div class="ticket-status" id="myStatus"></div>
+
         <button class="btn-rebook" id="newReservationButton" style="display:none;">
             حجز تذكرة جديدة
         </button>
@@ -1405,11 +1682,30 @@ body[dir="rtl"] .track-card.is-active.ph-done .btn-ghost:hover { background: var
         <p class="ticket-message" id="ticketMessage"></p>
     </section>
 
+    <!-- [V2] «كيف يعمل؟»: ثلاث خطوات تبني الثقة وتملأ الفراغ قبل الحجز -->
+    <section class="card how-card" id="howSection">
+        <h2 id="lblHowTitle">كيف يعمل الحجز عن بُعد؟</h2>
+        <ol class="how-steps">
+            <li>
+                <span class="how-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9a2 2 0 0 0 0 6v3a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-3a2 2 0 0 0 0-6V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2z"/><path d="M13 5v2"/><path d="M13 11v2"/><path d="M13 17v2"/></svg></span>
+                <div><strong id="lblHow1T">احجز رقمك</strong><p id="lblHow1D">بحساب Google وبضغطة واحدة، دون أن تنتظر في المكتب.</p></div>
+            </li>
+            <li>
+                <span class="how-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg></span>
+                <div><strong id="lblHow2T">تابِع دورك</strong><p id="lblHow2D">فعّل التنبيه ليصلك إشعار حين يقترب دورك.</p></div>
+            </li>
+            <li>
+                <span class="how-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v.01M14 20h.01M17 20h4v-3"/></svg></span>
+                <div><strong id="lblHow3T">اسحب تذكرتك</strong><p id="lblHow3D">عند وصولك، قرّب رمز QR من الموزّع الآلي أو أدخل رمز الاستلام.</p></div>
+            </li>
+        </ol>
+    </section>
+
 </main>
 
 <div class="modal-overlay" id="inAppModalOverlay">
     <div class="modal-card">
-        <div class="modal-icon" id="inAppModalIcon">🔔</div>
+        <div class="modal-icon" id="inAppModalIcon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg></div>
         <h3 id="inAppModalTitle">تذكير باقتراب دورك</h3>
         <p id="inAppModalMsg">اقترب موعد تقدمك إلى الشباك.</p>
         <button type="button" class="modal-btn" id="inAppModalCloseBtn">حسناً</button>
@@ -1418,7 +1714,7 @@ body[dir="rtl"] .track-card.is-active.ph-done .btn-ghost:hover { background: var
 
 <div class="modal-overlay" id="permModalOverlay">
     <div class="modal-card">
-        <div class="modal-icon" style="color: var(--red);">🔕</div>
+        <div class="modal-icon modal-icon-danger"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.7 3.6A6 6 0 0 1 18 8c0 2.6.4 4.5 1 5.9"/><path d="M17 17H3s3-2 3-9c0-.5 0-.9.1-1.3"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/><path d="m2 2 20 20"/></svg></div>
         <h3 style="color: var(--red); margin-bottom: 12px;" id="lblPermDeniedTitle">الإشعارات محجوبة</h3>
         <p style="text-align: inherit; font-size: 14px; line-height: 1.7; color: #475569; margin-bottom: 22px;" id="lblPermDeniedMsg">
             تفعيل الإشعارات ضروري لتنبيهك باقتراب دورك أثناء قفل الهاتف أو مغادرة الصفحة.<br><br>
@@ -1439,6 +1735,33 @@ import { getDatabase, ref, onValue, push, set, update, remove, serverTimestamp, 
 import { getMessaging, getToken, onMessage, isSupported } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging.js";
 
 const GOOGLE_ICON_SVG = `<svg class="google-icon" viewBox="0 0 24 24"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z"/></svg>`;
+
+// [V2] مواعيد عمل المكتب: تظهر في بطاقة «النظام غير متصل» إذا كُتبت هنا (اتركها فارغة لإخفائها).
+// مثال: ar: "مواعيد العمل: من الاثنين إلى الجمعة، 8:00 – 17:00"
+const OFFICE_HOURS = { ar: "", fr: "" };
+
+// [V2] أيقونات SVG موحّدة بدل الرموز التعبيرية (التي يختلف شكلها من هاتف لآخر)
+const SVG_ICONS = {
+    bell:    '<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>',
+    bellOff: '<path d="M8.7 3.6A6 6 0 0 1 18 8c0 2.6.4 4.5 1 5.9"/><path d="M17 17H3s3-2 3-9c0-.5 0-.9.1-1.3"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/><path d="m2 2 20 20"/>',
+    alert:   '<path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4"/><path d="M12 17h.01"/>',
+    phone:   '<rect x="6" y="2" width="12" height="20" rx="2"/><path d="M11 18h2"/>',
+    clock:   '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+    megaphone: '<path d="M3 11v2a1 1 0 0 0 1 1h3l5 4V6L7 10H4a1 1 0 0 0-1 1z"/><path d="M16 9a3 3 0 0 1 0 6"/><path d="M19 6a7 7 0 0 1 0 12"/>',
+    check:   '<circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/>'
+};
+const EMOJI_TO_ICON = { "🔔": "bell", "🔕": "bellOff", "⚠️": "alert", "📱": "phone", "⏳": "clock", "📢": "megaphone", "✅": "check" };
+function svgIcon(name) {
+    const body = SVG_ICONS[name] || SVG_ICONS.bell;
+    return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${body}</svg>`;
+}
+function setIcon(el, emojiOrName) {
+    if (!el) return;
+    if (!emojiOrName) { el.innerHTML = ""; return; }
+    const name = EMOJI_TO_ICON[emojiOrName] || emojiOrName;
+    el.innerHTML = svgIcon(name);
+    el.dataset.icon = name;
+}
 
 // [NOTIF-TEXT] صياغة العدد كما يقرؤها الإنسان (يجب أن تطابق الـ Worker [18])
 function arCount(n) {   // [NOTIF-TEXT] العدد ومعدوده: شخص واحد، شخصان، 3–10 أشخاص، 11 فأكثر شخصاً
@@ -1530,7 +1853,20 @@ const i18n = {
         btnNewTicketCalled: "FAIRE UNE NOUVELLE RÉSERVATION",
         lblYourNumber: "VOTRE NUMÉRO",
         lblPickupCode: "CODE DE RETRAIT",
-        lblAlertTitle: "🔔 Activer les notifications",
+        lblAlertTitle: "M'avertir avant mon tour",
+        lblAlertSub: "Une notification sur votre téléphone quand votre tour approche.",
+        // [V2]
+        connConnecting: "Connexion...",
+        offlineTitle: "Réservation à distance indisponible",
+        offlineDesc: "Le système de file d'attente du bureau est hors ligne pour le moment ; le bureau est peut-être fermé.",
+        offlineAuto: "Cette page se mettra à jour d'elle-même dès le retour du service.",
+        howTitle: "Comment ça marche ?",
+        how1T: "Réservez votre numéro",
+        how1D: "Avec votre compte Google, en un clic, sans attendre au bureau.",
+        how2T: "Suivez la file",
+        how2D: "Activez l'alerte pour être prévenu quand votre tour approche.",
+        how3T: "Retirez votre ticket",
+        how3D: "À votre arrivée, présentez le QR code à la borne ou saisissez le code de retrait.",
         lblAlertMargin: "Me prévenir quand il reste avant moi :",
         marginOption: (n) => `${n} personnes`,
         btnLogout: "Déconnexion",
@@ -1651,7 +1987,20 @@ const i18n = {
         btnNewTicketCalled: "حجز تذكرة جديدة",
         lblYourNumber: "رقم تذكرتك",
         lblPickupCode: "رمز الاستلام",
-        lblAlertTitle: "🔔 تفعيل التنبيهات",
+        lblAlertTitle: "نبّهني قبل دوري",
+        lblAlertSub: "يصلك إشعار على هاتفك حين يقترب دورك.",
+        // [V2]
+        connConnecting: "جارٍ الاتصال...",
+        offlineTitle: "الحجز عن بُعد متوقف الآن",
+        offlineDesc: "نظام الطابور في المكتب غير متصل حالياً، وقد يكون المكتب خارج أوقات العمل.",
+        offlineAuto: "ستتحدّث هذه الصفحة وحدها فور عودة الخدمة، فلا حاجة إلى إعادة تحميلها.",
+        howTitle: "كيف يعمل الحجز عن بُعد؟",
+        how1T: "احجز رقمك",
+        how1D: "بحساب Google وبضغطة واحدة، دون أن تنتظر في المكتب.",
+        how2T: "تابِع دورك",
+        how2D: "فعّل التنبيه ليصلك إشعار حين يقترب دورك.",
+        how3T: "اسحب تذكرتك",
+        how3D: "عند وصولك، قرّب رمز QR من الموزّع الآلي أو أدخل رمز الاستلام.",
         lblAlertMargin: "نبّهني حين يبقى قبلي:",
         marginOption: (n) => arCount(n),
         btnLogout: "خروج",
@@ -1734,6 +2083,19 @@ function applyLanguage(lang) {
     document.getElementById("lblYourNumber").textContent = t.lblYourNumber;
     document.getElementById("lblPickupCode").textContent = t.lblPickupCode;
     document.getElementById("lblAlertTitle").textContent = t.lblAlertTitle;
+    // [V2] نصوص البطاقات الجديدة
+    document.getElementById("lblAlertSub").textContent = t.lblAlertSub;
+    document.getElementById("lblOfflineTitle").textContent = t.offlineTitle;
+    document.getElementById("lblOfflineDesc").textContent = t.offlineDesc;
+    document.getElementById("lblOfflineAuto").textContent = t.offlineAuto;
+    const hoursEl = document.getElementById("lblOfflineHours");
+    hoursEl.textContent = OFFICE_HOURS[lang] || "";
+    hoursEl.style.display = OFFICE_HOURS[lang] ? "" : "none";
+    document.getElementById("lblHowTitle").textContent = t.howTitle;
+    ["1", "2", "3"].forEach((n) => {
+        document.getElementById(`lblHow${n}T`).textContent = t[`how${n}T`];
+        document.getElementById(`lblHow${n}D`).textContent = t[`how${n}D`];
+    });
     document.getElementById("lblAlertMargin").textContent = t.lblAlertMargin;
     document.getElementById("lblLogout").textContent = t.btnLogout;
     document.getElementById("inAppModalCloseBtn").textContent = t.modalCloseBtn;
@@ -1759,6 +2121,7 @@ function applyLanguage(lang) {
         if (String(m) === String(currentVal)) opt.selected = true;
         marginSelect.appendChild(opt);
     });
+    renderAlertChips();   // [V2]
 
     updateReserveButton();
     if (activeUserTicketData) {
@@ -1924,6 +2287,7 @@ let waitingCount = null;
 let currentUser = null;
 let authReady = false;
 let queueConnected = false;
+let queueSnapshotSeen = false;   // [V2] وصل أول رد من Firebase (بيانات أو خطأ)
 let isClientInternetConnected = true;
 
 let serviceAvailable = false;
@@ -2403,7 +2767,7 @@ function triggerTurnAlert(title, message, isTurn = false, tag = "", pushWorks = 
         } catch (e) {}
     }
 
-    inAppModalIcon.textContent = isTurn ? "📢" : "⏳";
+    setIcon(inAppModalIcon, isTurn ? "megaphone" : "clock");   // [V2]
     inAppModalTitle.textContent = title;
     inAppModalMsg.textContent = message;
     inAppModalOverlay.style.display = "flex";
@@ -2415,7 +2779,7 @@ inAppModalCloseBtn.addEventListener("click", () => {
 });
 
 function showInfoModal(icon, title, message) {
-    inAppModalIcon.textContent = icon;
+    setIcon(inAppModalIcon, icon);   // [V2]
     inAppModalTitle.textContent = title;
     inAppModalMsg.textContent = message;
     inAppModalOverlay.style.display = "flex";
@@ -2514,6 +2878,7 @@ function initAlertPreferences() {
     } else {
         alertMarginSelect.value = "10";
     }
+    renderAlertChips();   // [V2]
 
     if ("Notification" in window && Notification.permission === "denied") {
         alertToggle.checked = false;
@@ -2598,7 +2963,38 @@ alertToggle.addEventListener("change", async () => {
     }
 });
 
+/* [V2] شرائح الهامش (2 · 5 · 10 · 15 · 30) بدل القائمة المنسدلة، كبطاقة التتبّع.
+   القائمة باقية مخفية: الشرائح تكتب فيها وتطلق «change» فيبقى المنطق القديم كما هو. */
+function renderAlertChips() {
+    const box = document.getElementById("alertChips");
+    if (!box) return;
+    if (!box.childElementCount) {
+        [2, 5, 10, 15, 30].forEach((m) => {
+            const b = document.createElement("button");
+            b.type = "button";
+            b.className = "track-chip";
+            b.dataset.m = String(m);
+            b.textContent = String(m);
+            b.addEventListener("click", () => {
+                if (alertMarginSelect.value === String(m)) return;
+                alertMarginSelect.value = String(m);
+                alertMarginSelect.dispatchEvent(new Event("change"));
+            });
+            box.appendChild(b);
+        });
+    }
+    const sel = String(alertMarginSelect.value || "10");
+    box.querySelectorAll(".track-chip").forEach((b) => {
+        const on = b.dataset.m === sel;
+        b.classList.toggle("active", on);
+        b.setAttribute("aria-pressed", on ? "true" : "false");
+    });
+    const selEl = document.getElementById("alertMarginSel");
+    if (selEl) selEl.textContent = i18n[currentLang].marginOption(Number(sel));
+}
+
 alertMarginSelect.addEventListener("change", async () => {
+    renderAlertChips();   // [V2]
     localStorage.setItem("qms_alert_margin", alertMarginSelect.value);
     lastAlertedRemaining = calculatePeopleBefore(activeUserTicketData?.ticket, currentTicket);
     if (currentUser && alertToggle.checked) {
@@ -2742,12 +3138,40 @@ function tickFinishedTicket() {
 }
 setInterval(tickFinishedTicket, 1000);
 
+/* [V2] تخطيط حالة «النظام غير متصل»: بطاقة شرح بدل الأرقام، ويختفي قسم الحجز المعطّل.
+   لا تظهر قبل أول رد من Firebase (فلا تومض عند فتح الصفحة)، ولا أثناء تتبّع تذكرة أو وجود حجز. */
+function applyOfflineLayout() {
+    const queueSectionEl = document.getElementById("queueSection");
+    const loading = !queueSnapshotSeen || !isClientInternetConnected;
+    const sysOffline = queueSnapshotSeen && isClientInternetConnected && !queueConnected;
+    const busy = !!track || ticketSection.style.display === "block";
+    queueSectionEl.classList.toggle("q-loading", loading);
+    queueSectionEl.classList.toggle("q-offline", sysOffline && !busy);
+    document.body.classList.toggle("sys-offline", sysOffline && !busy);
+}
+
+// [V2] نبضة خفيفة عند تقدّم الرقم الحالي: يلاحظ الزائر أن الطابور تحرّك
+let lastShownCurrent = null;
+function setCurrentNumberText(text) {
+    if (currentTicketEl.textContent === text) return;
+    const changed = lastShownCurrent !== null && /\d/.test(text) && /\d/.test(lastShownCurrent);
+    currentTicketEl.textContent = text;
+    lastShownCurrent = text;
+    if (changed) {
+        currentTicketEl.classList.remove("bump");
+        void currentTicketEl.offsetWidth;   // إعادة تشغيل الحركة
+        currentTicketEl.classList.add("bump");
+    }
+}
+
 function setConnectionStatus(masterOnline) {
     queueConnected = masterOnline;
     const t = i18n[currentLang];
+    applyOfflineLayout();   // [V2]
 
     if (!isClientInternetConnected) {
-        connectionStatusEl.textContent = t.connReconnecting;
+        // [V2] عند فتح الصفحة: «جارٍ الاتصال...»؛ «إعادة الاتصال» فقط بعد اتصال سابق
+        connectionStatusEl.textContent = queueSnapshotSeen ? t.connReconnecting : t.connConnecting;
         statusDotEl.className = "status-dot warning";
         updateWaitingDisplay();
         renderTrack();   // [TRACK]
@@ -2755,12 +3179,13 @@ function setConnectionStatus(masterOnline) {
     }
 
     if (!masterOnline) {
-        connectionStatusEl.textContent = t.connSysOffline;
-        statusDotEl.className = "status-dot offline";
-        currentTicketEl.textContent = "---";
+        // [V2] قبل أول رد من Firebase: «جارٍ الاتصال...» لا «النظام غير متصل»
+        connectionStatusEl.textContent = queueSnapshotSeen ? t.connSysOffline : t.connConnecting;
+        statusDotEl.className = queueSnapshotSeen ? "status-dot offline" : "status-dot warning";
+        setCurrentNumberText("---");
         updateWaitingDisplay();
     } else {
-        currentTicketEl.textContent = formatNumber(currentTicket);
+        setCurrentNumberText(formatNumber(currentTicket));
         updateWaitingDisplay();
 
         // [2026-11-20] حالتان فقط للزبون: الخدمة متاحة / النظام غير متصل (لا تفاصيل عن الطابعة)
@@ -2852,6 +3277,7 @@ onValue(ref(db, ".info/serverTimeOffset"), (snapshot) => {
 
 const queueRef = ref(db, "queue");
 onValue(queueRef, (snapshot) => {
+    queueSnapshotSeen = true;   // [V2]
     const data = snapshot.val();
     if (!data) {
         firebaseDataAvailable = false;
@@ -2897,6 +3323,7 @@ onValue(queueRef, (snapshot) => {
 
     updateWaitingDisplay();
 }, () => {
+    queueSnapshotSeen = true;   // [V2]
     firebaseDataAvailable = false;
     checkMasterStatus();
 });
@@ -2931,6 +3358,11 @@ function updateReserveButton() {
     const ticketVisible = ticketSection.style.display === "block";
     userBadgeSection.classList.toggle("badge-hidden", !(reservationVisible || ticketVisible));
 
+    // [V2] «كيف يعمل؟» يخص من لم يحجز بعد: يختفي مع التذكرة أو التتبّع أو إغلاق الحجز
+    const howSection = document.getElementById("howSection");
+    if (howSection) howSection.classList.toggle("is-hidden", ticketVisible || !!track || bookingClosed);
+    applyOfflineLayout();
+
     reserveButton.disabled = !isHardwareReady || reservationInProgress || loginInProgress || hasActiveReservation;
     newReservationButton.disabled = !isHardwareReady || reservationInProgress;
 
@@ -2945,7 +3377,7 @@ function updateReserveButton() {
     } else if (hasActiveReservation) {
         reserveButton.textContent = t.btnAlreadyActive;
     } else if (!queueConnected || !serviceAvailable) {
-        reserveButton.textContent = t.btnSysOffline;
+        reserveButton.textContent = queueSnapshotSeen ? t.btnSysOffline : t.connConnecting;   // [V2]
     } else {
         if (!userLoggedIn) {
             reserveButton.classList.remove("btn-primary");
@@ -3049,7 +3481,7 @@ function updateReservationStatus(status) {
         case "confirmed":
         case "reserved":
             ticketTitleEl.textContent = t.statusConfirmedTitle;
-            ticketTitleEl.classList.add("ticket-title-yellow");
+            ticketTitleEl.classList.add("ticket-title-green");   // [V2] نجاح الحجز بالأخضر، لا بلون التحذير
             myStatusEl.textContent = t.statusConfirmedMsg;
             myStatusEl.classList.add("confirmed");
             ticketMessageEl.innerHTML = t.ticketInstructionConfirmed;
@@ -3547,7 +3979,7 @@ function renderTrackChips() {
         });
     });
     // [TRACK-UNIT] المعدود يتبع الرقم المختار: «شخصان / أشخاص / شخصاً»، «personne(s)»
-    const unit = i18n[currentLang].lblTrackMarginUnit(selected);
+    const unit = i18n[currentLang].marginOption(selected);   // [V2] العدد ومعدوده معاً: «10 أشخاص»، «شخصان»
     document.getElementById("lblTrackMarginUnit").textContent = unit;
     document.getElementById("lblTrackMarginUnit2").textContent = unit;
 }
@@ -3626,26 +4058,26 @@ function renderTrack() {
     const pushPossible = ("Notification" in window) && Notification.permission === "granted";
     if (track.notify && track.pushOk) {
         trackNotifEl.classList.add("on");
-        trackNotifIcoEl.textContent = "🔔";
+        setIcon(trackNotifIcoEl, "bell");
         trackNotifTxtEl.textContent = t.trackNotifPush;
     } else if (track.notify && pushPossible && trackPushBusy > 0) {
         // [TRACK-FAST] الطلب في الطريق: لا زر، فقط «جارٍ التفعيل…»
         trackNotifEl.classList.add("busy");
-        trackNotifIcoEl.textContent = "";
+        setIcon(trackNotifIcoEl, "");
         trackNotifTxtEl.textContent = t.trackNotifBusy;
     } else if (track.notify && pushPossible) {
         // [TRACK-FAST] فشل التسجيل فعلاً: رسالة واضحة + زر إعادة المحاولة
         trackNotifEl.classList.add("warn");
-        trackNotifIcoEl.textContent = "⚠️";
+        setIcon(trackNotifIcoEl, "alert");
         trackNotifTxtEl.textContent = t.trackNotifFailed;
         trackNotifBtn.textContent = "↻ " + t.btnTrackRetry;
         trackNotifBtn.classList.add("retry");
         trackNotifBtn.style.display = "inline-flex";
     } else if (track.notify) {
-        trackNotifIcoEl.textContent = "🔔";
+        setIcon(trackNotifIcoEl, "bell");
         trackNotifTxtEl.textContent = t.trackNotifLocal;
     } else {
-        trackNotifIcoEl.textContent = "🔕";
+        setIcon(trackNotifIcoEl, "bellOff");
         trackNotifTxtEl.textContent = denied ? t.trackNotifDenied : t.trackNotifOff;
         trackNotifBtn.textContent = t.btnTrackEnable;
         trackNotifBtn.style.display = "inline-flex";
