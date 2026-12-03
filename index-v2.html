@@ -190,16 +190,16 @@ header {
 .lang-btn,
 body[dir="rtl"] .lang-btn {
     font-family: 'Cairo', Arial, sans-serif !important;
-    font-size: 13px !important;
+    font-size: 12px !important;
     font-weight: 700 !important;
     letter-spacing: 0 !important;
     line-height: 1 !important;
     background: transparent;
     border: none;
     color: rgba(255, 255, 255, 0.85);
-    min-height: 36px;   /* [V2] مساحة لمس أكبر (كانت ~26px) */
-    min-width: 48px;
-    padding: 8px 14px !important;
+    position: relative;
+    min-width: 38px;
+    padding: 6px 11px !important;   /* [V2] شكل صغير أنيق؛ مساحة اللمس تكبر بطبقة غير مرئية (::after) */
     border-radius: 18px !important;
     cursor: pointer;
     transition: all 0.2s ease;
@@ -1224,6 +1224,12 @@ body[dir="rtl"] .track-card.is-active.ph-done .btn-ghost:hover { background: var
    [V2] إضافات إعادة التصميم (2026-12-03)
 ======================================================== */
 .lang-switcher { top: 12px; }
+/* [V2] الزر يبدو صغيراً، لكن منطقة الضغط أكبر منه بـ 8px من الأعلى والأسفل */
+.lang-btn::after { content: ""; position: absolute; inset: -8px -2px; }
+@media (max-width: 480px) {
+    .lang-switcher { top: 10px; right: 10px; padding: 2px; gap: 2px; }
+    .lang-btn, body[dir="rtl"] .lang-btn { font-size: 11.5px !important; padding: 5px 10px !important; min-width: 34px; }
+}
 
 /* ---- حالة «النظام غير متصل» ---- */
 .offline-state { display: none; text-align: center; padding: 6px 4px 2px; }
