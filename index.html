@@ -6,9 +6,27 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#151A5D">
 
+<meta name="description" content="حجز تذكرة الطابور في مكتب بريد حي الأمل ومتابعة دورك وإشعارك عند اقترابه.">
+
+<!-- أيقونات المتصفح (تبويب الصفحة) -->
+<link rel="icon" href="favicon.ico" sizes="48x48">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="favicon-16x16.png">
+
 <!-- [إشعارات] ضروري لـ iPhone: الإشعارات لا تعمل إلا إذا أُضيف الموقع إلى الشاشة الرئيسية كتطبيق ويب -->
 <link rel="manifest" href="manifest.json">
-<link rel="apple-touch-icon" href="logo.png">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+
+<!-- معاينة الرابط عند مشاركته (واتساب، فيسبوك، تيليغرام) -->
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ar_TN">
+<meta property="og:url" content="https://med01k.github.io/QMS/">
+<meta property="og:title" content="بريد حي الأمل | حجز التذاكر">
+<meta property="og:description" content="احجز تذكرتك وتابع دورك في مكتب بريد حي الأمل.">
+<meta property="og:image" content="https://med01k.github.io/QMS/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="بريد حي الأمل">
@@ -1092,6 +1110,57 @@ body[dir="rtl"] .tk-hint { font-size: 13px; font-weight: 600 !important; color: 
 .track-card.is-active .track-notif { margin-top: 0; padding: 8px 10px; background: transparent; border: none; }
 .track-card.is-active .track-notif.on { background: transparent; }
 .track-card.is-active .track-notif-txt { font-size: 13px; }
+/* [TRACK-FAST] حالة «جارٍ التفعيل»: دائرة تدور بدل الزر */
+.track-notif.busy .track-notif-ico {
+    width: 16px; height: 16px; border-radius: 50%;
+    border: 2px solid #c7d2fe; border-top-color: var(--primary);
+    animation: tn-spin .8s linear infinite;
+}
+.track-notif.busy .track-notif-txt { color: var(--muted); }
+@keyframes tn-spin { to { transform: rotate(360deg); } }
+/* [TRACK-FAST] فشل التفعيل: سطر تحذير واضح، والزر تحته بإطار لا كتلة زرقاء ملاصقة للنص */
+.track-notif.warn,
+.track-card.is-active .track-notif.warn {
+    flex-wrap: wrap;
+    padding: 10px 12px;
+    background: #fffbeb;
+    border: 1px solid #fde68a;
+    border-radius: 12px;
+}
+.track-notif.warn .track-notif-txt { color: #92400e; flex-basis: calc(100% - 30px); }
+.track-notif-btn.retry,
+body[dir="rtl"] .track-notif-btn.retry {
+    margin-inline-start: auto;
+    padding: 6px 14px;
+    border-radius: 999px;
+    background: #ffffff;
+    color: #92400e;
+    border: 1.5px solid #f59e0b;
+    font-weight: 700;
+    box-shadow: none;
+}
+.track-notif-btn.retry:hover,
+body[dir="rtl"] .track-notif-btn.retry:hover { background: #fef3c7; }
+/* [TRACK-FAST] تحقق Cloudflare: لا يُرى شيء عادةً؛ إن احتاج ضغطة يظهر داخل بطاقة مع شرح */
+.ts-wrap {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 10000;
+    display: flex; justify-content: center;
+    padding: 0 12px calc(14px + env(safe-area-inset-bottom));
+    pointer-events: none;
+}
+.ts-card { pointer-events: auto; }
+.ts-msg { display: none; }
+.ts-wrap.show { background: rgba(15, 23, 42, 0.35); top: 0; align-items: flex-end; pointer-events: auto; }
+.ts-wrap.show .ts-card {
+    width: 100%; max-width: 360px; padding: 16px 16px 12px; text-align: center;
+    background: #ffffff; border: 1px solid var(--border); border-radius: 16px;
+    box-shadow: 0 12px 32px rgba(15, 23, 42, 0.22);
+}
+.ts-wrap.show .ts-msg {
+    display: block; margin: 0 0 10px; font-family: 'Cairo', Arial, sans-serif;
+    font-size: 13.5px; line-height: 1.7; color: #334155;
+}
+.ts-widget { display: flex; justify-content: center; }
 .track-card.is-active .track-active-margin { margin: 8px 0 0; }
 .track-card.is-active .track-margin-label { margin-bottom: 8px; }
 .track-card.is-active .track-chip,
@@ -1267,7 +1336,7 @@ body[dir="rtl"] .track-card.is-active.ph-done .btn-ghost:hover { background: var
     </section>
 
     <section class="card ticket-card" id="ticketSection">
-        <h2 id="ticketTitle" class="ticket-title-yellow">رقمك محجوز</h2>
+        <h2 id="ticketTitle" class="ticket-title-yellow">تمّ حجز رقمك</h2>
 
         <!-- [UI-DESIGN] إطار بسيط واحد: رقم التذكرة، ثم (عند وجود رمز صالح) رمز الاستلام ورمز QR -->
         <div class="ticket-frame">
@@ -1413,6 +1482,9 @@ const i18n = {
         trackMsgOffline: "Le système est hors ligne ; le suivi reprendra à son retour.",
         trackNotifPush: "Notifications activées : elles vous parviennent même page fermée.",
         trackNotifLocal: "Alerte active tant que cette page reste ouverte.",
+        trackNotifBusy: "Activation des notifications pour ce ticket…",
+        trackNotifFailed: "Les notifications de suivi n'ont pas pu être activées : vous ne serez pas alerté si vous fermez la page.",
+        tsVerifyMsg: "Vérification rapide anti-robot pour activer les notifications de suivi. Touchez la case ci-dessous.",
         trackNotifOff: "Notifications désactivées.",
         trackNotifDenied: "Notifications bloquées dans le navigateur.",
         errTrackInvalid: "Saisissez un numéro valide entre 1 et 999.",
@@ -1459,7 +1531,7 @@ const i18n = {
         statusPendingTitle: "DEMANDE EN COURS",
         statusPendingMsg: "Les demandes sont traitées dans leur ordre d'arrivée. Ne cliquez pas à nouveau et ne fermez pas la page.",
         statusPendingLong: "Beaucoup de demandes en ce moment : la vôtre garde sa place dans la file. Inutile de cliquer à nouveau.",
-        statusConfirmedTitle: "NUMÉRO RÉSERVÉ",
+        statusConfirmedTitle: "RÉSERVATION EFFECTUÉE",
         statusConfirmedMsg: "Si la file dépasse votre numéro avant la saisie du code, la réservation est annulée.",
         statusArrivedTitle: "TICKET IMPRIMÉ",
         statusArrivedMsg: "Attendez l'appel de votre numéro sur les écrans de la salle.",
@@ -1531,6 +1603,9 @@ const i18n = {
         trackMsgOffline: "انقطع اتصال النظام، وسيُستأنف التتبّع حين يعود.",
         trackNotifPush: "الإشعارات مفعّلة، وتصلك ولو أغلقت الصفحة.",
         trackNotifLocal: "التنبيه يعمل ما دامت هذه الصفحة مفتوحة.",
+        trackNotifBusy: "جارٍ تفعيل إشعارات التتبع لهذه التذكرة…",
+        trackNotifFailed: "لم يتم تفعيل إشعارات التتبع، فلن يصلك تنبيه إذا أغلقت الصفحة. أعد المحاولة لإرسال طلب التتبع.",
+        tsVerifyMsg: "تحقق سريع من أنك لست برنامجاً آلياً، لتفعيل إشعارات التتبع. اضغط على المربع أدناه.",
         trackNotifOff: "الإشعارات غير مفعّلة.",
         trackNotifDenied: "الإشعارات محجوبة في المتصفح.",
         errTrackInvalid: "أدخل رقماً صحيحاً بين 1 و999.",
@@ -1577,7 +1652,7 @@ const i18n = {
         statusPendingTitle: "طلبك قيد المعالجة",
         statusPendingMsg: "تُعالَج الطلبات بحسب ترتيب وصولها، فلا تُعِد الضغط ولا تُغلق الصفحة.",
         statusPendingLong: "الطلبات كثيرة في هذه اللحظة، وطلبك محفوظ في مكانه من الترتيب، فلا حاجة إلى إعادة الضغط.",
-        statusConfirmedTitle: "رقمك محجوز",
+        statusConfirmedTitle: "تمّ حجز رقمك",
         statusConfirmedMsg: "إن تجاوز الطابور رقمك قبل أن تُدخل الرمز أُلغي الحجز.",
         statusArrivedTitle: "طُبعت تذكرتك",
         statusArrivedMsg: "انتظر مناداة رقمك على شاشات القاعة.",
@@ -1863,7 +1938,8 @@ const EXPIRED_RETENTION_MS = 5 * 60 * 1000;   // [2026-11-20] لم يعد يُس
 // [SEEN-30S] رسالة الحجز المنتهي (فاتك دورك، نوديت، انتهى...) تبقى 30 ثانية من الوقت الذي **رآها فيه** الزائر
 // (الصفحة ظاهرة على الشاشة)، ثم تُمحى. لا مؤقِّت يُجمَّد ولا ساعة: عدّاد يزيد ثانيةً كل ثانية والصفحة ظاهرة.
 // ويُحفظ ما رآه (seen_ms) فلا تعود الرسالة 30 ثانية كاملة إذا أُعيد تحميل الصفحة.
-const FINISHED_VISIBLE_MS = 30 * 1000;
+// [SEEN-5S] 2026-12-03: صارت 5 ثوانٍ (كانت 30) — تكفي لقراءة «فاتك دورك» ونحوها
+const FINISHED_VISIBLE_MS = 5 * 1000;
 let autoClearTimer = null;
 
 /* [TRACK] حالة تتبّع التذكرة الورقية — تُحفظ في المتصفح فتبقى بعد إعادة التحميل أو إغلاق الصفحة.
@@ -1891,30 +1967,89 @@ function loadTurnstile() {
     });
     return turnstileLoading;
 }
-async function getTurnstileToken() {
-    if (!(await loadTurnstile()) || !window.turnstile) return "";
-    let box = document.getElementById("tsBox");
-    if (!box) {
-        box = document.createElement("div");
-        box.id = "tsBox";
-        box.style.cssText = "position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:10000";
-        document.body.appendChild(box);
+/* [TRACK-FAST] 2026-12-03 — كان التحقق يبدأ بعد الضغط على «تتبّع» وبعد رمز الهاتف، فيتأخر الاشتراك 10–13 ثانية
+   (تحميل سكربت Cloudflare + حل التحدي + الطلب). الآن:
+   - يبدأ التحقق مسبقاً عند لمس خانة الرقم، ويُحفظ الرمز (صالح 300 ثانية عند Cloudflare، نستعمله خلال 240).
+   - يُزال المربع فور الحصول على الرمز: كان يبقى في الصفحة ويتجدد وحده بعد انتهاء صلاحية الرمز،
+     فيظهر «تأكد أنك إنسان» أسفل الصفحة لاحقاً دون سبب.
+   - إن احتاج Cloudflare تفاعلاً يظهر داخل بطاقة مع شرح، لا مربعاً عارياً. */
+const TS_FRESH_MS = 240 * 1000;
+let tsCache = null;     // { tok, at }
+let tsPending = null;   // Promise
+function tsWrapEl() {
+    let wrap = document.getElementById("tsWrap");
+    if (!wrap) {
+        wrap = document.createElement("div");
+        wrap.id = "tsWrap";
+        wrap.className = "ts-wrap";
+        wrap.innerHTML = '<div class="ts-card"><p class="ts-msg"></p><div class="ts-widget"></div></div>';
+        document.body.appendChild(wrap);
     }
+    return wrap;
+}
+async function runTurnstileWidget() {
+    if (!(await loadTurnstile()) || !window.turnstile) return "";
+    const wrap = tsWrapEl();
+    const box = wrap.querySelector(".ts-widget");
     return new Promise((resolve) => {
         let done = false;
-        const finish = (tok) => { if (done) return; done = true; resolve(tok || ""); };
+        let timer = null;
+        const arm = (ms) => { clearTimeout(timer); timer = setTimeout(() => finish(""), ms); };
+        const finish = (tok) => {
+            if (done) return;
+            done = true;
+            clearTimeout(timer);
+            wrap.classList.remove("show");
+            if (turnstileWidgetId !== null) { try { window.turnstile.remove(turnstileWidgetId); } catch (e) {} turnstileWidgetId = null; }
+            resolve(tok || "");
+        };
         try {
-            if (turnstileWidgetId !== null) { try { window.turnstile.remove(turnstileWidgetId); } catch (e) {} }
+            if (turnstileWidgetId !== null) { try { window.turnstile.remove(turnstileWidgetId); } catch (e) {} turnstileWidgetId = null; }
+            box.innerHTML = "";
             turnstileWidgetId = window.turnstile.render(box, {
                 sitekey: TURNSTILE_SITE_KEY,
                 appearance: "interaction-only",
+                "refresh-expired": "never",
                 callback: (tok) => finish(tok),
-                "error-callback": () => finish(""),
-                "timeout-callback": () => finish("")
+                "error-callback": () => { finish(""); return true; },
+                "timeout-callback": () => finish(""),
+                // يحتاج Cloudflare ضغطة من الزبون: نعرض البطاقة ونمهله وقتاً أطول
+                "before-interactive-callback": () => {
+                    wrap.querySelector(".ts-msg").textContent = i18n[currentLang].tsVerifyMsg;
+                    wrap.classList.add("show");
+                    arm(120000);
+                },
+                "after-interactive-callback": () => wrap.classList.remove("show")
             });
-        } catch (e) { finish(""); }
-        setTimeout(() => finish(""), 30000);
+        } catch (e) { finish(""); return; }
+        arm(25000);
     });
+}
+function solveTurnstile() {
+    if (!tsPending) {
+        tsPending = runTurnstileWidget()
+            .then((tok) => { if (tok) tsCache = { tok, at: Date.now() }; })
+            .catch(() => {})
+            .finally(() => { tsPending = null; });
+    }
+    return tsPending;
+}
+function takeTurnstileCache() {
+    const c = tsCache;
+    tsCache = null;   // الرمز يُستعمل مرة واحدة
+    return (c && Date.now() - c.at < TS_FRESH_MS) ? c.tok : "";
+}
+// يبدأ التحقق في الخلفية (لا ينتظر شيئاً)
+function prefetchTurnstile() {
+    if (!TURNSTILE_SITE_KEY) return;
+    if (tsCache && Date.now() - tsCache.at < TS_FRESH_MS) return;
+    solveTurnstile();
+}
+async function getTurnstileToken() {
+    const cached = takeTurnstileCache();
+    if (cached) return cached;
+    await solveTurnstile();
+    return takeTurnstileCache();
 }
 const TRACK_STORAGE_KEY = "qms_track_v1";
 const TRACK_MARGIN_KEY = "qms_track_margin";
@@ -1927,6 +2062,7 @@ let trackIdleMargin = 10;
 let trackClearTimer = null;
 let trackPushChain = Promise.resolve();   // [TRACK-SYNC] تسجيلات /watch بالترتيب، واحداً بعد واحد
 let trackDeletePending = null;           // [TRACK-SYNC] حذف /watch لم يكتمل بعد
+let trackPushBusy = 0;                   // [TRACK-FAST] تسجيلات جارية: يظهر «جارٍ التفعيل…» لا زر «إعادة المحاولة»
 const recentAlerts = new Map();   // [TRACK] منع تكرار التنبيه نفسه (تنبيه الصفحة + إشعار الـ Worker)
 
 const STORAGE_PREFIX = "poste_elamal_reservation_";
@@ -2116,8 +2252,8 @@ async function showSystemNotification(title, body, tag, isTurn = false) {
             body: body,
             tag: tag,
             renotify: true,
-            icon: "logo.png",
-            badge: "logo.png",
+            icon: "icon-192.png",
+            badge: "badge-96.png",
             lang: currentLang,
             dir: (currentLang === "ar") ? "rtl" : "ltr",
             vibrate: isTurn ? [400, 150, 400, 150, 600] : [300, 150, 300],
@@ -2572,10 +2708,8 @@ function tickFinishedTicket() {
         finishedSeenMs = Number(r.seen_ms || 0);
     }
     finishedSeenMs += 1000;
-    if (finishedSeenMs % 5000 === 0) {   // يُحفظ كل 5 ثوانٍ
-        r.seen_ms = finishedSeenMs;
-        saveReservation(r);
-    }
+    r.seen_ms = finishedSeenMs;   // [SEEN-5S] يُحفظ كل ثانية
+    saveReservation(r);
     if (finishedSeenMs >= FINISHED_VISIBLE_MS && !finishedClearing) {
         finishedClearing = true;
         clearFinishedTicketNow().finally(() => { finishedClearing = false; finishedSeenId = ""; });
@@ -2647,11 +2781,41 @@ function armHiddenOffline() {
         try { goOffline(db); dbWentOffline = true; } catch (e) {}
     }, HIDDEN_OFFLINE_MS);
 }
+/* [STALE-RELOAD] 2026-12-03 — صفحة بقيت في الخلفية مدة طويلة (أو نام الهاتف/الحاسوب) قد تعود متجمّدة:
+   المتصفح يوقف مؤقِّتاتها واتصالها. عند العودة إليها بعد STALE_RELOAD_MS تُعاد تحميلها تلقائياً.
+   الحجز والتتبّع محفوظان في المتصفح وFirebase فلا يضيع شيء. ولا إعادة تحميل وطلب حجز أو دخول جارٍ. */
+const STALE_RELOAD_MS = 3 * 60 * 1000;
+let hiddenSinceMs = 0;
+let staleReloading = false;
+function reloadIfStale(awayMs) {
+    if (staleReloading || awayMs < STALE_RELOAD_MS) return;
+    if (!dbMayGoOffline() || loginInProgress) return;
+    staleReloading = true;
+    try { location.reload(); } catch (e) { staleReloading = false; }
+}
+// حارس: إن توقفت المؤقِّتات مدة طويلة والصفحة ظاهرة (الجهاز نام) => إعادة تحميل
+let staleWatchLastMs = Date.now();
+setInterval(() => {
+    const now = Date.now();
+    const gap = now - staleWatchLastMs;
+    staleWatchLastMs = now;
+    if (document.visibilityState === "visible") reloadIfStale(gap);
+}, 10000);
+// صفحة استُعيدت من ذاكرة «رجوع» المتصفح (bfcache): تُحمَّل من جديد
+window.addEventListener("pageshow", (ev) => {
+    if (ev.persisted) reloadIfStale(STALE_RELOAD_MS);
+});
 document.addEventListener("visibilitychange", () => {
     if (document.visibilityState === "hidden") {
+        hiddenSinceMs = Date.now();
         armHiddenOffline();
     } else {
         if (hiddenOfflineTimer) { clearTimeout(hiddenOfflineTimer); hiddenOfflineTimer = null; }
+        const awayMs = hiddenSinceMs ? Date.now() - hiddenSinceMs : 0;
+        hiddenSinceMs = 0;
+        staleWatchLastMs = Date.now();
+        reloadIfStale(awayMs);
+        if (staleReloading) return;
         if (dbWentOffline) { dbWentOffline = false; try { goOnline(db); } catch (e) {} }
     }
 });
@@ -3427,19 +3591,30 @@ function renderTrack() {
 
     // سطر الإشعارات
     const denied = ("Notification" in window) && Notification.permission === "denied";
-    trackNotifEl.classList.remove("on");
+    trackNotifEl.classList.remove("on", "busy", "warn");
+    trackNotifBtn.classList.remove("retry");
     trackNotifBtn.style.display = "none";
+    const pushPossible = ("Notification" in window) && Notification.permission === "granted";
     if (track.notify && track.pushOk) {
         trackNotifEl.classList.add("on");
         trackNotifIcoEl.textContent = "🔔";
         trackNotifTxtEl.textContent = t.trackNotifPush;
+    } else if (track.notify && pushPossible && trackPushBusy > 0) {
+        // [TRACK-FAST] الطلب في الطريق: لا زر، فقط «جارٍ التفعيل…»
+        trackNotifEl.classList.add("busy");
+        trackNotifIcoEl.textContent = "";
+        trackNotifTxtEl.textContent = t.trackNotifBusy;
+    } else if (track.notify && pushPossible) {
+        // [TRACK-FAST] فشل التسجيل فعلاً: رسالة واضحة + زر إعادة المحاولة
+        trackNotifEl.classList.add("warn");
+        trackNotifIcoEl.textContent = "⚠️";
+        trackNotifTxtEl.textContent = t.trackNotifFailed;
+        trackNotifBtn.textContent = "↻ " + t.btnTrackRetry;
+        trackNotifBtn.classList.add("retry");
+        trackNotifBtn.style.display = "inline-flex";
     } else if (track.notify) {
         trackNotifIcoEl.textContent = "🔔";
         trackNotifTxtEl.textContent = t.trackNotifLocal;
-        if ("Notification" in window && Notification.permission === "granted") {
-            trackNotifBtn.textContent = t.btnTrackRetry;
-            trackNotifBtn.style.display = "inline-flex";
-        }
     } else {
         trackNotifIcoEl.textContent = "🔕";
         trackNotifTxtEl.textContent = denied ? t.trackNotifDenied : t.trackNotifOff;
@@ -3464,7 +3639,7 @@ function tickFinishedTrack() {
         clearTrack(true);
         return;
     }
-    if (track.seenMs % 5000 === 0) saveTrack();   // يُحفظ كل 5 ثوانٍ
+    saveTrack();   // [SEEN-5S] يُحفظ كل ثانية
 }
 setInterval(tickFinishedTrack, 1000);
 
@@ -3566,8 +3741,11 @@ async function getTrackPushToken() {
 // [TRACK-SYNC] التسجيلات تُنفَّذ بالترتيب: طلب جديد وقت انشغال القديم لا يُرفض، بل يُرسَل بعده بالرقم الحالي.
 // (كان يُرفض، فيبقى الـ Worker على الرقم القديم أو بلا اشتراك، وتظهر «تعذر التفعيل».)
 function registerTrackPush() {
+    trackPushBusy++;
+    renderTrack();
     const run = trackPushChain.then(() => doRegisterTrackPush());
     trackPushChain = run.catch(() => false);
+    run.catch(() => false).then(() => { trackPushBusy = Math.max(0, trackPushBusy - 1); renderTrack(); });
     return run;
 }
 
@@ -3576,6 +3754,8 @@ async function doRegisterTrackPush() {
     if (!("Notification" in window) || Notification.permission !== "granted") return false;
     const ticketAtStart = track.ticket;
     try {
+        // [TRACK-FAST] اشتراك جديد: التحقق يجري في نفس وقت طلب رمز الهاتف، لا بعده
+        if (!track.pushOk) prefetchTurnstile();
         const token = await getTrackPushToken();
         if (!token) throw new Error("no token");
         if (!track || track.ticket !== ticketAtStart || !track.notify) return false;   // تغيّر الرقم: التسجيل التالي يتكفّل به
@@ -3596,9 +3776,12 @@ async function doRegisterTrackPush() {
         });
         // [TURNSTILE] الاشتراك الجديد يحتاج رمز تحقق؛ التجديد (الهاتف نفسه والرقم نفسه) لا يحتاجه
         const isRenewal = !!(track.pushOk && track.token === token);
-        let res = await postWatch(isRenewal ? "" : await getTurnstileToken());
+        const firstTs = isRenewal ? "" : await getTurnstileToken();
+        let res = await postWatch(firstTs);
         let out = await res.json().catch(() => ({}));
-        if (res.status === 403 && out && out.error === "captcha" && TURNSTILE_SITE_KEY) {
+        // إعادة التحقق مرة واحدة فقط إن كان للمحاولة الأولى معنى (تجديد انتهى عند الخادم، أو رمز رُفض).
+        // إن فشل التحقق نفسه لا نعيده تلقائياً (كان يضاعف الانتظار)، ويظهر زر «إعادة المحاولة».
+        if (res.status === 403 && out && out.error === "captcha" && TURNSTILE_SITE_KEY && (isRenewal || firstTs)) {
             if (!track || track.ticket !== ticketAtStart) return false;
             res = await postWatch(await getTurnstileToken());   // انتهى الاشتراك عند الخادم: تحقق ثم اشتراك جديد
             out = await res.json().catch(() => ({}));
@@ -3734,6 +3917,7 @@ function startTracking() {
     updateReserveButton();
     try { trackSection.scrollIntoView({ behavior: "smooth", block: "nearest" }); } catch (e) {}
 
+    prefetchTurnstile();   // [TRACK-FAST] بلا انتظار: لا يؤخر طلب إذن الإشعارات
     enableTrackNotifications(true);
 }
 
@@ -3752,7 +3936,10 @@ function onTrackMarginPick(m) {
     }
 }
 
+// [TRACK-FAST] الزبون بدأ يكتب رقم تذكرته: نجهّز رمز التحقق في الخلفية، فيكون جاهزاً عند «تتبّع»
+trackInput.addEventListener("focus", () => { if (!track) prefetchTurnstile(); });
 trackInput.addEventListener("input", () => {
+    if (!track) prefetchTurnstile();
     const clean = trackInput.value.replace(/\D/g, "").slice(0, 3);
     if (clean !== trackInput.value) trackInput.value = clean;
     if (trackErrorEl.style.display === "block") showTrackError("");
