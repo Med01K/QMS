@@ -1107,7 +1107,10 @@ body[dir="rtl"] .tk-hint { font-size: 13px; font-weight: 600 !important; color: 
 .track-card.is-active { padding: 16px 18px 12px; }
 .track-card.is-active .track-stub,
 .track-card.is-active .track-status { display: none !important; }
-.track-card.is-active .track-notif { margin-top: 0; padding: 8px 10px; background: transparent; border: none; }
+.track-card.is-active .track-notif { margin-top: 10px; padding: 8px 10px; background: transparent; border: none; }
+/* [TRACK-NOTIF-POS] السطر في الوسط تحت الهامش: الأيقونة (أو الدائرة) والنص متوسطان معاً */
+.track-card.is-active .track-notif:not(.warn) { justify-content: center; }
+.track-card.is-active .track-notif:not(.warn) .track-notif-txt { flex: 0 1 auto; text-align: center; }
 .track-card.is-active .track-notif.on { background: transparent; }
 .track-card.is-active .track-notif-txt { font-size: 13px; }
 /* [TRACK-FAST] حالة «جارٍ التفعيل»: دائرة تدور بدل الزر */
@@ -1309,16 +1312,17 @@ body[dir="rtl"] .track-card.is-active.ph-done .btn-ghost:hover { background: var
 
             <div class="track-status" id="trackStatus"></div>
 
-            <div class="track-notif" id="trackNotif">
-                <span class="track-notif-ico" id="trackNotifIco">🔕</span>
-                <span class="track-notif-txt" id="trackNotifTxt"></span>
-                <button type="button" class="track-notif-btn" id="trackNotifBtn">تفعيل</button>
-            </div>
-
             <div class="track-margin track-active-margin">
                 <span class="track-margin-label" id="lblTrackMargin2">نبّهني عندما يبقى قبلي</span>
                 <div class="track-chips" data-track-chips></div>
                 <span class="track-margin-unit" id="lblTrackMarginUnit2">أشخاص</span>
+            </div>
+
+            <!-- [TRACK-NOTIF-POS] حالة الإشعارات تحت اختيار الهامش لا فوقه -->
+            <div class="track-notif" id="trackNotif">
+                <span class="track-notif-ico" id="trackNotifIco">🔕</span>
+                <span class="track-notif-txt" id="trackNotifTxt"></span>
+                <button type="button" class="track-notif-btn" id="trackNotifBtn">تفعيل</button>
             </div>
 
             <button type="button" class="btn-ghost" id="trackStopBtn">إيقاف التتبع</button>
@@ -1431,6 +1435,14 @@ function arCount(n) {   // [NOTIF-TEXT] العدد ومعدوده: شخص واح
     if (n <= 10) return `${n} أشخاص`;
     return `${n} شخصاً`;
 }
+// [TRACK-UNIT] المعدود وحده بعد رقم الهامش: 2 شخصان، 3–10 أشخاص، 11 فأكثر شخصاً
+function arUnit(n) {
+    n = Number(n);
+    if (n === 1) return "شخص";
+    if (n === 2) return "شخصان";
+    if (n <= 10) return "أشخاص";
+    return "شخصاً";
+}
 function arBefore(n) {
     n = Number(n);
     if (n <= 0) return "أنت التالي";
@@ -1455,7 +1467,7 @@ const i18n = {
         lblTrackDesc: "Vous avez un ticket papier ? Saisissez son numéro : vous serez averti à l'approche de votre tour, même page fermée.",
         lblTrackInput: "NUMÉRO DU TICKET",
         lblTrackMargin: "M'avertir quand il reste avant moi",
-        lblTrackMarginUnit: "personnes",
+        lblTrackMarginUnit: (n) => (Number(n) > 1 ? "personnes" : "personne"),
         lblTrackStart: "Suivre et activer les notifications",
         lblTrackYourTicket: "VOTRE TICKET",
         lblTrackBadge: "Votre ticket",
@@ -1576,7 +1588,7 @@ const i18n = {
         lblTrackDesc: "لديك تذكرة ورقية؟ أدخل رقمها ليصلك إشعار عند اقتراب دورك، ولو أغلقت الصفحة.",
         lblTrackInput: "رقم التذكرة",
         lblTrackMargin: "نبّهني عندما يبقى قبلي",
-        lblTrackMarginUnit: "أشخاص",
+        lblTrackMarginUnit: (n) => arUnit(n),
         lblTrackStart: "تتبّع رقمي وفعّل الإشعارات",
         lblTrackYourTicket: "تذكرتك",
         lblTrackBadge: "تذكرتك",
@@ -1716,12 +1728,12 @@ function applyLanguage(lang) {
     document.getElementById("lblPermDeniedTitle").textContent = t.permTitle;
     document.getElementById("lblPermDeniedMsg").innerHTML = t.permMsg;
     // [TRACK]
-    ["lblTrackTitle", "lblTrackDesc", "lblTrackInput", "lblTrackMargin", "lblTrackMarginUnit",
+    ["lblTrackTitle", "lblTrackDesc", "lblTrackInput", "lblTrackMargin",
      "lblTrackStart", "lblTrackYourTicket", "lblTrackBefore", "lblTrackCurrent"].forEach((id) => {
         document.getElementById(id).textContent = t[id];
     });
     document.getElementById("lblTrackMargin2").textContent = t.lblTrackMargin;
-    document.getElementById("lblTrackMarginUnit2").textContent = t.lblTrackMarginUnit;
+    // lblTrackMarginUnit / lblTrackMarginUnit2: تُكتب في renderTrackChips بحسب الرقم المختار [TRACK-UNIT]
 
     const marginSelect = document.getElementById("alertMarginSelect");
     const currentVal = marginSelect.value;
@@ -3521,6 +3533,10 @@ function renderTrackChips() {
             b.setAttribute("aria-pressed", on ? "true" : "false");
         });
     });
+    // [TRACK-UNIT] المعدود يتبع الرقم المختار: «شخصان / أشخاص / شخصاً»، «personne(s)»
+    const unit = i18n[currentLang].lblTrackMarginUnit(selected);
+    document.getElementById("lblTrackMarginUnit").textContent = unit;
+    document.getElementById("lblTrackMarginUnit2").textContent = unit;
 }
 
 function renderTrack() {
