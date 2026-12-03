@@ -2455,6 +2455,7 @@ let trackPushBusy = 0;                   // [TRACK-FAST] تسجيلات جاري
 const recentAlerts = new Map();   // [TRACK] منع تكرار التنبيه نفسه (تنبيه الصفحة + إشعار الـ Worker)
 
 const STORAGE_PREFIX = "poste_elamal_reservation_";
+const LOCAL_TICKET_MAX_AGE_MS = 12 * 60 * 60 * 1000;   // [STALE-TICKET]
 function getReservationKey(uid) { return STORAGE_PREFIX + uid; }
 
 /* [EXPIRY-FIX] تذكرة منتهية (فات الدور، نوديت...) تبقى 5 دقائق ثم تُمسح ولا تعود.
@@ -3037,6 +3038,14 @@ function loadReservation() {
                 localStorage.removeItem(getReservationKey(currentUser.uid));
                 return null;
             }
+        }
+
+        // [STALE-TICKET] 2026-12-03 — حدّ احتياطي: تذكرة لم يؤكدها Firebase منذ أكثر من 12 ساعة
+        // (saved_at يتجدد مع كل تأكيد من Firebase) تُمسح بصمت، ولو تعذّر الاتصال بـ Firebase.
+        if (Number(res.saved_at || 0) > 0 && Date.now() - Number(res.saved_at) > LOCAL_TICKET_MAX_AGE_MS) {
+            markReservationDismissed(currentUser.uid, res);
+            localStorage.removeItem(getReservationKey(currentUser.uid));
+            return null;
         }
 
         return res;
@@ -3643,7 +3652,7 @@ function watchReservationKey(key) {
     });
 }
 
-function watchUserActiveTicket(uid) {
+function watchUserActiveTicket(uid, localCandidateId = "") {
     if (!uid) return;
     if (unsubscribeUserActiveTicket) {
         unsubscribeUserActiveTicket();
@@ -3652,8 +3661,19 @@ function watchUserActiveTicket(uid) {
 
     const userTicketRef = ref(db, `user_active_tickets/${uid}`);
     userTicketSeenInDb = false;
+    let firstSnapshot = true;   // [STALE-TICKET]
     unsubscribeUserActiveTicket = onValue(userTicketRef, (snapshot) => {
+        const isFirst = firstSnapshot;
+        firstSnapshot = false;
         if (!snapshot.exists()) {
+            /* [STALE-TICKET] 2026-12-03 — Firebase هو المرجع: عند فتح الصفحة، إن لم يكن للحساب سجل تذكرة،
+               فالتذكرة «النشطة» المحفوظة في الهاتف قديمة (نُوديت أو تُجووزت أو صُفّر الطابور والصفحة مغلقة).
+               تُمسح بصمت، بلا «فاتك دورك». آمن: الجهاز الرئيسي يكتب السجل قبل أن يصل تأكيد الحجز للموقع. */
+            if (isFirst && localCandidateId && !reservationInProgress && activeUserTicketData &&
+                activeUserTicketData.ticket > 0 && reservationIdOf(activeUserTicketData) === localCandidateId) {
+                clearFinishedTicketNow();
+                return;
+            }
             /* [توافق مع الجهاز الرئيسي] عند called / skipped / expired لا يكتب الجهاز الرئيسي
                الحالة، بل يحذف السجل. كانت الصفحة تتجاهل الحذف، فيبقى الحجز المنتهي بعد ساعتين
                ظاهراً "مؤكداً". ننتظر 3 ثوانٍ حتى يصل تحديث الرقم الحالي، ثم نحدد السبب. */
@@ -3881,14 +3901,17 @@ onAuthStateChanged(auth, (user) => {
         }
 
         const localSaved = loadReservation();
+        // [STALE-TICKET] تذكرة كانت «نشطة» في الهاتف: يتحقق منها أول رد من Firebase
+        let localCandidateId = "";
         if (localSaved && localSaved.user_id === user.uid && localSaved.ticket > 0) {
+            if (ACTIVE_STATUSES.includes(localSaved.status)) localCandidateId = reservationIdOf(localSaved);
             showReservation(localSaved);
             if (isTicketOvertaken(localSaved.ticket, currentTicket)) {
                 updateReservationStatus("skipped");
             }
         }
 
-        watchUserActiveTicket(user.uid);
+        watchUserActiveTicket(user.uid, localCandidateId);
         watchReservationKey(user.uid);   // [V5.33.0] يستأنف «قيد المعالجة» إن وُجد طلب ينتظر
         // [إشعارات] ينتظر الآن اكتمال التهيئة، فيُحدَّث رمز الهاتف عند كل فتح للصفحة
         if (alertToggle.checked) syncFCMTokenWithDatabase();
