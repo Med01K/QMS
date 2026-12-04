@@ -1,9 +1,12 @@
 <!DOCTYPE html>
-<!-- booking-qr.html: نسخة من index.html مع رمز QR لرمز الاستلام (لقراءته بكاميرا الموزع الآلي) -->
+<!-- index-v3.html: نسخة من index.html كما هي، مع فكرتين فقط من index-v2.html (2026-12-04):
+     1) زر «احجز تذكرتك بحساب Google» بشكل V2.  2) في تتبّع التذكرة: «نبّهني عندما يبقى قبلي: 10 أشخاص» في سطر واحد فوق الأرقام. -->
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<!-- [V3] صفحة تجريبية: لا تُفهرَس في محركات البحث. احذف هذا السطر إذا صارت هي الصفحة الرئيسية -->
+<meta name="robots" content="noindex">
 <meta name="theme-color" content="#151A5D">
 
 <meta name="description" content="حجز تذكرة الطابور في مكتب بريد حي الأمل ومتابعة دورك وإشعارك عند اقترابه.">
@@ -461,35 +464,44 @@ button:disabled { opacity: 0.55; cursor: not-allowed; }
     background: var(--primary-dark);
 }
 
-/* زر الحجز المباشر عبر Google — [2026-11-24] التصميم A: أبيض بسيط، خط أخف، نص في سطر واحد */
+/* [V3 ← V2] زر الحجز عبر Google: بلون الهوية، وشعار Google في دائرة بيضاء */
 .btn-google-reserve {
-    background: #ffffff !important;
-    color: #1f2937 !important;
-    border: 1px solid #d6dbe4 !important;
-    box-shadow: 0 1px 3px rgba(16, 24, 40, 0.08) !important;
+    background: var(--primary) !important;
+    color: #ffffff !important;
+    border: none !important;
+    box-shadow: 0 6px 16px rgba(21, 26, 93, 0.28) !important;
     display: flex !important;
     align-items: center;
     justify-content: center;
-    gap: 10px;
-    padding: 14px 16px !important;
-    border-radius: 12px;
+    gap: 12px;
+    min-height: 56px;
+    padding: 10px 16px !important;
+    border-radius: 14px;
+}
+.btn-google-reserve .google-icon {
+    width: 32px;
+    height: 32px;
+    padding: 6px;
+    background: #ffffff;
+    border-radius: 50%;
+    box-sizing: border-box;
 }
 
 .btn-google-reserve span,
 body[dir="rtl"] .btn-google-reserve,
 body[dir="rtl"] .btn-google-reserve span {
     font-family: 'Cairo', Arial, sans-serif !important;
-    font-weight: 600 !important;
-    font-size: 15.5px !important;
+    font-weight: 700 !important;
+    font-size: 16px !important;
     letter-spacing: 0 !important;
     white-space: nowrap;
 }
 
 .btn-google-reserve:hover:not(:disabled) {
-    background: #f8fafc !important;
-    border-color: #b8c1cf !important;
-    box-shadow: 0 2px 6px rgba(16, 24, 40, 0.10) !important;
+    background: var(--primary-dark) !important;
+    box-shadow: 0 8px 20px rgba(21, 26, 93, 0.34) !important;
 }
+.btn-google-reserve:active:not(:disabled) { transform: translateY(1px); }
 
 /* [BOOKING-PRINTER] الطابعة غير متصلة: قسم الحجز وزر «حجز تذكرة جديدة» لا يظهران */
 .booking-closed { display: none !important; }
@@ -928,6 +940,10 @@ body[dir="rtl"] .track-chip.active {
     box-shadow: 0 3px 10px rgba(21, 26, 93, 0.25);
 }
 .track-margin-unit { display: block; font-size: 12px; color: var(--muted); margin-top: 6px; }
+/* [V3 ← V2] «نبّهني عندما يبقى قبلي: 10 أشخاص» في سطر واحد فوق الأرقام، بنفس تصميم الصفحة */
+.track-margin-row { margin-bottom: 8px; font-size: 13px; color: #334155; }
+.track-margin-row .track-margin-label { display: inline; margin: 0; }
+.track-margin-row .track-margin-unit { display: inline; margin: 0; font-size: 13px; color: var(--primary); }
 
 .btn-track svg { width: 20px; height: 20px; flex-shrink: 0; }
 
@@ -1277,9 +1293,11 @@ body[dir="rtl"] .track-card.is-active.ph-done .btn-ghost:hover { background: var
             <input type="text" id="trackInput" class="track-input" inputmode="numeric" pattern="[0-9]*" maxlength="3" placeholder="000" autocomplete="off" enterkeyhint="go">
 
             <div class="track-margin">
-                <span class="track-margin-label" id="lblTrackMargin">نبّهني عندما يبقى قبلي</span>
+                <div class="track-margin-row">
+                    <span class="track-margin-label" id="lblTrackMargin">نبّهني عندما يبقى قبلي</span>:
+                    <b class="track-margin-unit" id="lblTrackMarginUnit">10 أشخاص</b>
+                </div>
                 <div class="track-chips" data-track-chips></div>
-                <span class="track-margin-unit" id="lblTrackMarginUnit">أشخاص</span>
             </div>
 
             <button type="button" class="btn-primary btn-track" id="trackStartBtn">
@@ -1313,9 +1331,11 @@ body[dir="rtl"] .track-card.is-active.ph-done .btn-ghost:hover { background: var
             <div class="track-status" id="trackStatus"></div>
 
             <div class="track-margin track-active-margin">
-                <span class="track-margin-label" id="lblTrackMargin2">نبّهني عندما يبقى قبلي</span>
+                <div class="track-margin-row">
+                    <span class="track-margin-label" id="lblTrackMargin2">نبّهني عندما يبقى قبلي</span>:
+                    <b class="track-margin-unit" id="lblTrackMarginUnit2">10 أشخاص</b>
+                </div>
                 <div class="track-chips" data-track-chips></div>
-                <span class="track-margin-unit" id="lblTrackMarginUnit2">أشخاص</span>
             </div>
 
             <!-- [TRACK-NOTIF-POS] حالة الإشعارات تحت اختيار الهامش لا فوقه -->
@@ -3557,7 +3577,7 @@ function renderTrackChips() {
         });
     });
     // [TRACK-UNIT] المعدود يتبع الرقم المختار: «شخصان / أشخاص / شخصاً»، «personne(s)»
-    const unit = i18n[currentLang].lblTrackMarginUnit(selected);
+    const unit = i18n[currentLang].marginOption(selected);   // [V3 ← V2] العدد ومعدوده معاً: «10 أشخاص»، «شخصان»
     document.getElementById("lblTrackMarginUnit").textContent = unit;
     document.getElementById("lblTrackMarginUnit2").textContent = unit;
 }
