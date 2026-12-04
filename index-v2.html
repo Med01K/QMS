@@ -1,13 +1,15 @@
 <!DOCTYPE html>
-<!-- index-v2.html: نسخة مُعاد تصميمها من index.html (مراجعة UX 2026-12-03). index.html الأصلية لم تُمسّ. -->
+<!-- index-v2.html: نسخة مُعاد تصميمها من index.html (مراجعة UX 2026-12-03). index.html الأصلية لم تُمسّ.
+     لتشغيل الوضع الليلي أو إيقافه: ابحث عن ENABLE_DARK_MODE (في آخر <head>) واجعلها true أو false. -->
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <!-- [V2] صفحة تجريبية: لا تُفهرَس في محركات البحث. احذف هذا السطر إذا صارت هي الصفحة الرئيسية -->
 <meta name="robots" content="noindex">
-<meta name="theme-color" content="#151A5D" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#0b0e2e" media="(prefers-color-scheme: dark)">
+<!-- [V2] «only light» يمنع المتصفح (Chrome/Samsung) من تعتيم الصفحة إجبارياً. يتغيّر تلقائياً إذا فُعّل ENABLE_DARK_MODE -->
+<meta name="color-scheme" content="only light">
+<meta name="theme-color" content="#151A5D">
 
 <meta name="description" content="حجز تذكرة الطابور في مكتب بريد حي الأمل ومتابعة دورك وإشعارك عند اقترابه.">
 
@@ -1352,92 +1354,117 @@ body.sys-offline #userBadgeSection { display: none !important; }
 .track-notif.warn .track-notif-ico { color: #b45309; }
 
 /* ========================================================
-   [V2] الوضع الليلي: يتبع إعداد الهاتف تلقائياً. رمز QR يبقى أسود على أبيض.
+   [V2] الوضع الليلي: لا يُطبَّق إلا إذا وُضع الصنف "dm" على <html>
+   (يضعه السكربت أدناه فقط عندما ENABLE_DARK_MODE = true والهاتف على الوضع الداكن).
+   رمز QR يبقى أسود على أبيض.
 ======================================================== */
-@media (prefers-color-scheme: dark) {
-    :root {
-        --background: #0b0e1f;
-        --surface: #151935;
-        --surface-2: #1b2042;
-        --ink: #e3e6ff;
-        --text: #e2e8f0;
-        --muted: #a3acc4;
-        --border: #2a3060;
-        --secondary: #aeb6ff;
-        --green: #4ade80;
-        --red: #f87171;
-    }
-    html { color-scheme: dark; }
-    .card { border-color: #232857; box-shadow: 0 5px 20px rgba(0, 0, 0, 0.35); }
-    .user-badge { border-color: var(--border); }
-
-    /* نصوص كانت بلون الهوية الداكن */
-    .ticket-number, .reservation-code, .track-head h2, .modal-card h3,
-    .track-input, .tk-badge, .track-chip, .alert-title { color: var(--ink); }
-    .ticket-title-dark, .ticket-title-blue { color: var(--ink) !important; }
-    .reservation-card p, .modal-card p, #lblPermDeniedMsg { color: var(--muted) !important; }
-    .qr-lead, .track-margin-label, .alert-margin-row, .track-margin-row, .track-notif-txt { color: var(--text); }
-
-    /* الأزرار الرئيسية: أزرق أفتح يبرز على البطاقات الداكنة */
-    .btn-primary, .btn-rebook, .modal-btn, .track-notif-btn,
-    .btn-google-reserve { background: #3f49c9 !important; box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35) !important; }
-    .btn-primary:not(:disabled):hover, .btn-rebook:not(:disabled):hover, .modal-btn:hover,
-    .btn-google-reserve:hover:not(:disabled) { background: #343db0 !important; }
-    .btn-ghost { border-color: var(--border); color: var(--muted); }
-    .track-card.is-active .btn-ghost,
-    body[dir="rtl"] .track-card.is-active .btn-ghost { background: transparent; border-color: #5b1d1d; color: #fca5a5; }
-
-    /* التذكرة */
-    .ticket-frame { background: rgba(246, 190, 41, 0.06); }
-    .code-sep { background: rgba(246, 190, 41, 0.25); }
-    .ticket-status, .ticket-status.confirmed { background: #2a2110; color: #fcd34d; border-color: #4a3a12; }
-    .ticket-status.arrived   { background: #0f2a1a; color: #86efac; border-color: #14532d; }
-    .ticket-status.called    { background: #1b2042; color: #c7cdfa; border-color: #2a3060; }
-    .ticket-status.skipped,
-    .ticket-status.rejected  { background: #2a1215; color: #fca5a5; border-color: #5b1d1d; }
-    .ticket-status.completed { background: #1e2533; color: #cbd5e1; border-color: #334155; }
-    .error-message, .warning-banner { background: #2a1215; color: #fca5a5; border-color: #5b1d1d; }
-
-    /* التنبيه */
-    .alert-box { background: #1b2042; border-color: #2f3670; }
-    .alert-ico { background: #3f49c9; }
-    .alert-box .alert-options { border-top-color: #2f3670; }
-    .alert-box:has(#alertToggle:checked) { background: #0f2a1a; border-color: #14532d; }
-    .alert-box:has(#alertToggle:checked) .alert-options { border-top-color: #14532d; }
-    .alert-box:has(#alertToggle:checked) .alert-ico { background: #15803d; }
-    .slider { background-color: #475569; }
-    .margin-sel, .track-margin-row .track-margin-unit,
-    .tk-badge, .offline-ico, .track-icon { background: #2a2310; border-color: #5c4a14; }
-    .track-icon { color: var(--yellow); }
-
-    /* الشرائح والإدخال */
-    .track-chip, body[dir="rtl"] .track-chip { background: var(--surface-2); border-color: #343a6e; color: var(--ink); }
-    .track-chip.active, body[dir="rtl"] .track-chip.active { background: var(--yellow); color: #151A5D; border-color: var(--yellow); }
-    .track-input { background: var(--surface-2); border-color: var(--border); }
-    .track-input:focus { background: #1f1d14; }
-    .track-input::placeholder { color: #4b5280; }
-
-    /* التتبّع */
-    .track-stub::before, .track-stub::after { background: var(--surface); }
-    .tk-bar { background: #262b55; }
-    .waiting-box.ph-soon .tk-hint, .waiting-box.ph-next .tk-hint { color: #fcd34d; }
-    .waiting-box.ph-turn .tk-hint { color: #86efac; }
-    .waiting-box.ph-offline .tk-hint { color: #fca5a5; }
-    .track-notif { background: var(--surface-2); }
-    .track-notif.on { background: #0f2a1a; border-color: #14532d; }
-    .track-notif.on .track-notif-txt { color: #86efac; }
-    .track-notif.warn, .track-card.is-active .track-notif.warn { background: #2a2110; border-color: #5c4a14; }
-    .track-notif.warn .track-notif-txt { color: #fcd34d; }
-    .track-notif-btn.retry, body[dir="rtl"] .track-notif-btn.retry { background: transparent !important; color: #fcd34d; }
-    .track-status { background: #1b2042; color: #c7cdfa; border-color: #2a3060; }
-
-    /* «كيف يعمل؟» والنوافذ */
-    .how-ico { background: #1f2550; color: #c7cdfa; }
-    .modal-card, .ts-wrap.show .ts-card { background: var(--surface); }
-    .modal-icon { color: var(--ink); }
-    .modal-icon-danger { color: var(--red); }
+html { color-scheme: only light; }
+html.dm {
+    --background: #0b0e1f;
+    --surface: #151935;
+    --surface-2: #1b2042;
+    --ink: #e3e6ff;
+    --text: #e2e8f0;
+    --muted: #a3acc4;
+    --border: #2a3060;
+    --secondary: #aeb6ff;
+    --green: #4ade80;
+    --red: #f87171;
+    color-scheme: dark;
 }
+html.dm .card { border-color: #232857; box-shadow: 0 5px 20px rgba(0, 0, 0, 0.35); }
+html.dm .user-badge { border-color: var(--border); }
+
+/* نصوص كانت بلون الهوية الداكن */
+html.dm .ticket-number, html.dm .reservation-code, html.dm .track-head h2, html.dm .modal-card h3,
+html.dm .track-input, html.dm .tk-badge, html.dm .track-chip, html.dm .alert-title { color: var(--ink); }
+html.dm .ticket-title-dark, html.dm .ticket-title-blue { color: var(--ink) !important; }
+html.dm .reservation-card p, html.dm .modal-card p, html.dm #lblPermDeniedMsg { color: var(--muted) !important; }
+html.dm .qr-lead, html.dm .track-margin-label, html.dm .alert-margin-row, html.dm .track-margin-row, html.dm .track-notif-txt { color: var(--text); }
+
+/* الأزرار الرئيسية: أزرق أفتح يبرز على البطاقات الداكنة */
+html.dm .btn-primary, html.dm .btn-rebook, html.dm .modal-btn, html.dm .track-notif-btn,
+html.dm .btn-google-reserve { background: #3f49c9 !important; box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35) !important; }
+html.dm .btn-primary:not(:disabled):hover, html.dm .btn-rebook:not(:disabled):hover, html.dm .modal-btn:hover,
+html.dm .btn-google-reserve:hover:not(:disabled) { background: #343db0 !important; }
+html.dm .btn-ghost { border-color: var(--border); color: var(--muted); }
+html.dm .track-card.is-active .btn-ghost,
+html.dm body[dir="rtl"] .track-card.is-active .btn-ghost { background: transparent; border-color: #5b1d1d; color: #fca5a5; }
+
+/* التذكرة */
+html.dm .ticket-frame { background: rgba(246, 190, 41, 0.06); }
+html.dm .code-sep { background: rgba(246, 190, 41, 0.25); }
+html.dm .ticket-status, html.dm .ticket-status.confirmed { background: #2a2110; color: #fcd34d; border-color: #4a3a12; }
+html.dm .ticket-status.arrived   { background: #0f2a1a; color: #86efac; border-color: #14532d; }
+html.dm .ticket-status.called    { background: #1b2042; color: #c7cdfa; border-color: #2a3060; }
+html.dm .ticket-status.skipped,
+html.dm .ticket-status.rejected  { background: #2a1215; color: #fca5a5; border-color: #5b1d1d; }
+html.dm .ticket-status.completed { background: #1e2533; color: #cbd5e1; border-color: #334155; }
+html.dm .error-message, html.dm .warning-banner { background: #2a1215; color: #fca5a5; border-color: #5b1d1d; }
+
+/* التنبيه */
+html.dm .alert-box { background: #1b2042; border-color: #2f3670; }
+html.dm .alert-ico { background: #3f49c9; }
+html.dm .alert-box .alert-options { border-top-color: #2f3670; }
+html.dm .alert-box:has(#alertToggle:checked) { background: #0f2a1a; border-color: #14532d; }
+html.dm .alert-box:has(#alertToggle:checked) .alert-options { border-top-color: #14532d; }
+html.dm .alert-box:has(#alertToggle:checked) .alert-ico { background: #15803d; }
+html.dm .slider { background-color: #475569; }
+html.dm .margin-sel, html.dm .track-margin-row .track-margin-unit,
+html.dm .tk-badge, html.dm .offline-ico, html.dm .track-icon { background: #2a2310; border-color: #5c4a14; }
+html.dm .track-icon { color: var(--yellow); }
+
+/* الشرائح والإدخال */
+html.dm .track-chip, html.dm body[dir="rtl"] .track-chip { background: var(--surface-2); border-color: #343a6e; color: var(--ink); }
+html.dm .track-chip.active, html.dm body[dir="rtl"] .track-chip.active { background: var(--yellow); color: #151A5D; border-color: var(--yellow); }
+html.dm .track-input { background: var(--surface-2); border-color: var(--border); }
+html.dm .track-input:focus { background: #1f1d14; }
+html.dm .track-input::placeholder { color: #4b5280; }
+
+/* التتبّع */
+html.dm .track-stub::before, html.dm .track-stub::after { background: var(--surface); }
+html.dm .tk-bar { background: #262b55; }
+html.dm .waiting-box.ph-soon .tk-hint, html.dm .waiting-box.ph-next .tk-hint { color: #fcd34d; }
+html.dm .waiting-box.ph-turn .tk-hint { color: #86efac; }
+html.dm .waiting-box.ph-offline .tk-hint { color: #fca5a5; }
+html.dm .track-notif { background: var(--surface-2); }
+html.dm .track-notif.on { background: #0f2a1a; border-color: #14532d; }
+html.dm .track-notif.on .track-notif-txt { color: #86efac; }
+html.dm .track-notif.warn, html.dm .track-card.is-active .track-notif.warn { background: #2a2110; border-color: #5c4a14; }
+html.dm .track-notif.warn .track-notif-txt { color: #fcd34d; }
+html.dm .track-notif-btn.retry, html.dm body[dir="rtl"] .track-notif-btn.retry { background: transparent !important; color: #fcd34d; }
+html.dm .track-status { background: #1b2042; color: #c7cdfa; border-color: #2a3060; }
+
+/* «كيف يعمل؟» والنوافذ */
+html.dm .how-ico { background: #1f2550; color: #c7cdfa; }
+html.dm .modal-card, html.dm .ts-wrap.show .ts-card { background: var(--surface); }
+html.dm .modal-icon { color: var(--ink); }
+html.dm .modal-icon-danger { color: var(--red); }
 </style>
+<script>
+/* ========================================================
+   [V2] مفتاح الوضع الليلي — للمطوّر فقط (لا يظهر للزائر)
+   true  = الوضع الليلي يعمل تلقائياً إذا كان هاتف الزائر على الوضع الداكن
+   false = الموقع يبقى دائماً على الوضع النهاري، أياً كان إعداد الهاتف
+======================================================== */
+var ENABLE_DARK_MODE = false;
+
+(function () {
+    if (!ENABLE_DARK_MODE || !window.matchMedia) return;   // معطّل: الصفحة نهارية دائماً (لا شيء يُطبَّق)
+    var root = document.documentElement;
+    var mq = window.matchMedia("(prefers-color-scheme: dark)");
+    var csMeta = document.querySelector('meta[name="color-scheme"]');
+    var tcMeta = document.querySelector('meta[name="theme-color"]');
+    if (csMeta) csMeta.setAttribute("content", "light dark");
+    function apply() {
+        root.classList.toggle("dm", mq.matches);
+        if (tcMeta) tcMeta.setAttribute("content", mq.matches ? "#0b0e2e" : "#151A5D");
+    }
+    apply();
+    if (mq.addEventListener) mq.addEventListener("change", apply);
+    else if (mq.addListener) mq.addListener(apply);
+})();
+</script>
 </head>
 
 <body dir="rtl">
@@ -2429,6 +2456,7 @@ let trackPushBusy = 0;                   // [TRACK-FAST] تسجيلات جاري
 const recentAlerts = new Map();   // [TRACK] منع تكرار التنبيه نفسه (تنبيه الصفحة + إشعار الـ Worker)
 
 const STORAGE_PREFIX = "poste_elamal_reservation_";
+const LOCAL_TICKET_MAX_AGE_MS = 12 * 60 * 60 * 1000;   // [STALE-TICKET]
 function getReservationKey(uid) { return STORAGE_PREFIX + uid; }
 
 /* [EXPIRY-FIX] تذكرة منتهية (فات الدور، نوديت...) تبقى 5 دقائق ثم تُمسح ولا تعود.
@@ -3011,6 +3039,14 @@ function loadReservation() {
                 localStorage.removeItem(getReservationKey(currentUser.uid));
                 return null;
             }
+        }
+
+        // [STALE-TICKET] 2026-12-03 — حدّ احتياطي: تذكرة لم يؤكدها Firebase منذ أكثر من 12 ساعة
+        // (saved_at يتجدد مع كل تأكيد من Firebase) تُمسح بصمت، ولو تعذّر الاتصال بـ Firebase.
+        if (Number(res.saved_at || 0) > 0 && Date.now() - Number(res.saved_at) > LOCAL_TICKET_MAX_AGE_MS) {
+            markReservationDismissed(currentUser.uid, res);
+            localStorage.removeItem(getReservationKey(currentUser.uid));
+            return null;
         }
 
         return res;
@@ -3617,7 +3653,7 @@ function watchReservationKey(key) {
     });
 }
 
-function watchUserActiveTicket(uid) {
+function watchUserActiveTicket(uid, localCandidateId = "") {
     if (!uid) return;
     if (unsubscribeUserActiveTicket) {
         unsubscribeUserActiveTicket();
@@ -3626,8 +3662,19 @@ function watchUserActiveTicket(uid) {
 
     const userTicketRef = ref(db, `user_active_tickets/${uid}`);
     userTicketSeenInDb = false;
+    let firstSnapshot = true;   // [STALE-TICKET]
     unsubscribeUserActiveTicket = onValue(userTicketRef, (snapshot) => {
+        const isFirst = firstSnapshot;
+        firstSnapshot = false;
         if (!snapshot.exists()) {
+            /* [STALE-TICKET] 2026-12-03 — Firebase هو المرجع: عند فتح الصفحة، إن لم يكن للحساب سجل تذكرة،
+               فالتذكرة «النشطة» المحفوظة في الهاتف قديمة (نُوديت أو تُجووزت أو صُفّر الطابور والصفحة مغلقة).
+               تُمسح بصمت، بلا «فاتك دورك». آمن: الجهاز الرئيسي يكتب السجل قبل أن يصل تأكيد الحجز للموقع. */
+            if (isFirst && localCandidateId && !reservationInProgress && activeUserTicketData &&
+                activeUserTicketData.ticket > 0 && reservationIdOf(activeUserTicketData) === localCandidateId) {
+                clearFinishedTicketNow();
+                return;
+            }
             /* [توافق مع الجهاز الرئيسي] عند called / skipped / expired لا يكتب الجهاز الرئيسي
                الحالة، بل يحذف السجل. كانت الصفحة تتجاهل الحذف، فيبقى الحجز المنتهي بعد ساعتين
                ظاهراً "مؤكداً". ننتظر 3 ثوانٍ حتى يصل تحديث الرقم الحالي، ثم نحدد السبب. */
@@ -3855,14 +3902,17 @@ onAuthStateChanged(auth, (user) => {
         }
 
         const localSaved = loadReservation();
+        // [STALE-TICKET] تذكرة كانت «نشطة» في الهاتف: يتحقق منها أول رد من Firebase
+        let localCandidateId = "";
         if (localSaved && localSaved.user_id === user.uid && localSaved.ticket > 0) {
+            if (ACTIVE_STATUSES.includes(localSaved.status)) localCandidateId = reservationIdOf(localSaved);
             showReservation(localSaved);
             if (isTicketOvertaken(localSaved.ticket, currentTicket)) {
                 updateReservationStatus("skipped");
             }
         }
 
-        watchUserActiveTicket(user.uid);
+        watchUserActiveTicket(user.uid, localCandidateId);
         watchReservationKey(user.uid);   // [V5.33.0] يستأنف «قيد المعالجة» إن وُجد طلب ينتظر
         // [إشعارات] ينتظر الآن اكتمال التهيئة، فيُحدَّث رمز الهاتف عند كل فتح للصفحة
         if (alertToggle.checked) syncFCMTokenWithDatabase();
