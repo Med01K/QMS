@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!-- index-v3.html: نسخة من index.html كما هي، مع فكرتين فقط من index-v2.html (2026-12-04):
-     1) زر «احجز تذكرتك بحساب Google» بشكل V2.  2) في تتبّع التذكرة: «نبّهني عندما يبقى قبلي: 10 أشخاص» في سطر واحد فوق الأرقام. -->
+     1) زر «احجز تذكرتك بحساب Google» بشكل V2.  2) في تتبّع التذكرة: «نبّهني عندما يبقى قبلي: 10 أشخاص» في سطر واحد تحت الأرقام. -->
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
@@ -941,7 +941,7 @@ body[dir="rtl"] .track-chip.active {
 }
 .track-margin-unit { display: block; font-size: 12px; color: var(--muted); margin-top: 6px; }
 /* [V3 ← V2] «نبّهني عندما يبقى قبلي: 10 أشخاص» في سطر واحد فوق الأرقام، بنفس تصميم الصفحة */
-.track-margin-row { margin-bottom: 8px; font-size: 13px; color: #334155; }
+.track-margin-row { margin-top: 10px; font-size: 13px; color: #334155; }   /* تحت الأرقام */
 .track-margin-row .track-margin-label { display: inline; margin: 0; }
 .track-margin-row .track-margin-unit { display: inline; margin: 0; font-size: 13px; color: var(--primary); }
 
@@ -1293,11 +1293,11 @@ body[dir="rtl"] .track-card.is-active.ph-done .btn-ghost:hover { background: var
             <input type="text" id="trackInput" class="track-input" inputmode="numeric" pattern="[0-9]*" maxlength="3" placeholder="000" autocomplete="off" enterkeyhint="go">
 
             <div class="track-margin">
+                <div class="track-chips" data-track-chips></div>
                 <div class="track-margin-row">
                     <span class="track-margin-label" id="lblTrackMargin">نبّهني عندما يبقى قبلي</span>:
                     <b class="track-margin-unit" id="lblTrackMarginUnit">10 أشخاص</b>
                 </div>
-                <div class="track-chips" data-track-chips></div>
             </div>
 
             <button type="button" class="btn-primary btn-track" id="trackStartBtn">
@@ -1331,11 +1331,11 @@ body[dir="rtl"] .track-card.is-active.ph-done .btn-ghost:hover { background: var
             <div class="track-status" id="trackStatus"></div>
 
             <div class="track-margin track-active-margin">
+                <div class="track-chips" data-track-chips></div>
                 <div class="track-margin-row">
                     <span class="track-margin-label" id="lblTrackMargin2">نبّهني عندما يبقى قبلي</span>:
                     <b class="track-margin-unit" id="lblTrackMarginUnit2">10 أشخاص</b>
                 </div>
-                <div class="track-chips" data-track-chips></div>
             </div>
 
             <!-- [TRACK-NOTIF-POS] حالة الإشعارات تحت اختيار الهامش لا فوقه -->
