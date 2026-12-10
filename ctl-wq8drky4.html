@@ -489,6 +489,14 @@ const OTA_STATE = {
   failed: ["فشل", "r"], retry_later: ["سيُعاد لاحقاً", "o"], rolled_back: ["أُرجعت النسخة السابقة", "r"],
   bad_name: ["اسم الملف غير صالح", "r"], no_camera: ["الكاميرا غير متصلة", "r"],
   waiting_fuses: ["بانتظار كتابة الفيوزات", "o"],   // [ATM-FUSES]
+  waiting_idle: ["بانتظار لحظة هادئة", "o"],
+};
+const ATM_WAIT_WHY = {
+  calls: "النظام يخدم الزبائن الآن؛ تُكتب النسخة عند أوّل هدوءٍ يبلغ ثلاث دقائق.",
+  calls_soon: "طال الانتظار؛ تُكتب النسخة الآن عند أوّل هدوءٍ يبلغ عشرين ثانية.",
+  pending: "نداءٌ أكّده شبّاك ولم يظهر على الشاشة بعد.",
+  ota: "نسخة البوّابة الجديدة تحت التجربة؛ تُكتب بعد اعتمادها.",
+  restart: "البوّابة على وشك إعادة التشغيل.",
 };
 // [ATM-FUSES] حالة system_status/gateway/atm_fuses
 const FUSE_STATE = {
@@ -1272,7 +1280,7 @@ function renderOta() {
       <div class="ota-line">يعمل الآن: ${s.running ? `<code>${esc(s.running)}</code>` : "—"}
         ${s.file ? ` · آخر ملف: <code>${esc(s.file)}</code>` : ""}
         ${want ? ` · المطلوب: <code>${esc(want)}</code>` : ""}</div>
-      ${s.error ? `<div class="ota-line" style="color:var(--red)">${esc(s.error)}</div>` : ""}
+      ${s.error ? (ATM_WAIT_WHY[s.error] ? `<div class="ota-line">${esc(ATM_WAIT_WHY[s.error])}</div>` : `<div class="ota-line" style="color:var(--red)">${esc(s.error)}</div>`) : ""}
       ${prog !== null ? `<div class="progress"><div style="width:${Math.min(100, prog)}%"></div></div>` : ""}
       <div class="ota-form">
         <input data-ota="${o.k}" placeholder="${otaIsHex(o.k) ? "MasterV1.7.ino.hex" : "MasterV2.6.4.bin"}" autocomplete="off" spellcheck="false">
