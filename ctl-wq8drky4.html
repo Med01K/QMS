@@ -320,6 +320,13 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:10px 0 0}
       <div id="camWrap"><div class="empty">…</div></div>
     </div>
 
+    <!-- [PAIR] 2026-12-10 ربط الطابعة بالجهاز الرئيسي برمز مطابقة (system_config/<النظام>/pairing و system_status/<النظام>/pairing) -->
+    <div class="card">
+      <h3>🔗 ربط الطابعة</h3>
+      <div class="sub">طابعة جديدة لا تحتاج كتابة عنوانها في الكود: افتح نافذة الربط، وشغّل الطابعة، ثم قارن الرمز الذي على شاشتها بالرمز هنا.</div>
+      <div id="pairWrap"><div class="empty">…</div></div>
+    </div>
+
     <div class="card">
       <h3>⬆️ تحديث البرنامج عن بُعد</h3>
       <div class="sub">اكتب اسم الملف كما رفعته في المستودع الخاص: ‎.bin‎ للأجهزة، و‎.ino.hex‎ للأتميجا. فينزّله الجهاز في أول لحظة خاملة ويُعيد التشغيل عليه.</div>
@@ -403,7 +410,7 @@ provider.setCustomParameters({ prompt: "select_account" });
 // =====================================================================
 const GROUPS = [
   { id: "voice",   icon: "🗣️", title: "إيقاع النداء الصوتي", sub: "الوقفات بين أجزاء الجملة التي ينطقها الجهاز." },
-  { id: "busy",    icon: "🎚️", title: "شريحة الصوت DFPlayer (إشارة BUSY)", sub: "ضبط دقيق لمتابعة الشريحة؛ لا تغيّره إلا لسبب." },
+  { id: "busy",    icon: "🎚️", title: "شريحة الصوت DFPlayer (التوقيت وإشارة BUSY)", sub: "الكلمات تُوقَّت بجدول المدد افتراضياً، وإشارة BUSY اختيارية وتُراقَب دائماً. لا تغيّر هذه القيم إلا لسبب." },
   { id: "i2s",     icon: "🔊", title: "مكبّر الصوت (نسخ I2S)", sub: "فتح المكبّر وإغلاقه حول كل نداء." },
   { id: "printer", icon: "🖨️", title: "الطابعة والحجز عبر الموقع", sub: "متى تُعدّ الطابعة منقطعة، وماذا يجري للحجز حينئذ." },
   { id: "power",   icon: "🌙", title: "توفير الطاقة", sub: "" },
@@ -416,10 +423,12 @@ const FIELDS = [
   { k: "pause_after_word_shubbak_ms",   g: "voice", t: "وقفة بعد كلمة «الشبّاك»", h: "", u: "ms", min: 0, max: 5000 },
   { k: "pause_after_window_number_ms",  g: "voice", t: "وقفة بعد رقم الشبّاك", h: "", u: "ms", min: 0, max: 5000 },
 
+  // [TABLE-MODE] 2026-12-10: 0 = الجداول (الافتراضي)، 1 = متابعة BUSY
+  { k: "audio_timing",           g: "busy", t: "متابعة الكلمات بإشارة BUSY", h: "معطّل (الافتراضي): كل كلمة تُوقَّت بمدّتها في الجدول، فتأتي الكلمات متقاربة، موصولةً كانت BUSY أم لا. مفعّل: ينتظر الجهاز إشارة BUSY لنهاية كل كلمة قبل التي تليها، فالفراغ أطول لأن الشريحة تحتاج وقتاً لتجهيز كل ملف.", bool: true, min: 0, max: 1 },
   { k: "busy_audio_min_low_ms",  g: "busy", t: "أقصر إشارة تُعدّ صوتاً", h: "النبضة الأقصر منها تُهمَل، لأنها استلامُ أمرٍ لا تشغيل.", u: "ms", min: 150, max: 1500 },
   { k: "busy_no_low_resend_ms",  g: "busy", t: "إعادة الأمر إن لم تبدأ الإشارة", h: "إن لم تنخفض BUSY خلال هذه المدّة أُعيد أمر التشغيل مرّة واحدة.", u: "ms", min: 300, max: 5000 },
   { k: "busy_start_timeout_ms",  g: "busy", t: "مهلة بدء الصوت", h: "إن لم يبدأ الصوت خلالها انتقل الجهاز إلى جدول المدد الاحتياطي.", u: "ms", min: 800, max: 10000 },
-  { k: "busy_fallback_extra_ms", g: "busy", t: "تعديل جدول المدد الاحتياطي", h: "يُضاف إلى مدّة كل كلمة حين يعمل الجهاز بالجدول؛ والقيمة السالبة تقصّرها.", u: "ms", min: -2000, max: 3000 },
+  { k: "busy_fallback_extra_ms", g: "busy", t: "الفراغ بين الكلمات (تعديل الجدول)", h: "يُضاف إلى مدّة كل كلمة في الجدول. القيمة الأكثر سالبية تقرّب الكلمات، وإن بالغت قُطعت الكلمة قبل نهايتها. ‎-400‎ تعطي نحو 400 مللي ثانية بين الكلمتين.", u: "ms", min: -2000, max: 3000 },
   { k: "busy_stuck_extra_ms",    g: "busy", t: "هامش الإشارة العالقة", h: "إن طالت الإشارة عن مدّة الكلمة بهذا القدر عُدّت الكلمة منتهية.", u: "ms", min: 200, max: 10000 },
   { k: "df_guard_after_vol_ms",  g: "busy", t: "مهلة بعد أمر مستوى الصوت", h: "", u: "ms", min: 0, max: 1000 },
   { k: "df_guard_after_stop_ms", g: "busy", t: "مهلة بعد أمر الإيقاف", h: "", u: "ms", min: 0, max: 1000 },
@@ -437,12 +446,20 @@ const FIELDS = [
 const FIELD_BY_KEY = Object.fromEntries(FIELDS.map(f => [f.k, f]));
 const UNIT = { ms: { f: 1, n: "مللي ثانية" }, s: { f: 1000, n: "ثانية" }, min: { f: 60000, n: "دقيقة" } };
 
+// [NO-REPLY] 2026-12-10 خيار الطابعة: system_config/<النظام>/printer_no_reply_ok، وحالته في system_status/<النظام>/printer_cfg
+const PRN_NOREPLY_TOGGLE = {
+  k: "printer_no_reply_ok", t: "الطابعة الحرارية لا ترد = سليمة",
+  d: "إن لم ترد الطابعة الحرارية على سؤال الحالة (سلك TX الطابعة مقطوع مثلاً والطباعة نفسها تعمل) تُطبع التذاكر كالعادة بدل رفضها. لكن نفاد الورق لا يُعرف ما دام الرد غائباً.",
+  prnCfg: true,
+};
+
 const SYSTEMS = {
   master: {
     name: "الجهاز الرئيسي ESP32",
     toggles: [
       { k: "df_trace",  t: "تتبّع الصوت", d: "يطبع تفاصيل شريحة الصوت في Serial Monitor (كالأمر d)." },
       { k: "net_trace", t: "تتبّع الشبكة", d: "يطبع تفاصيل الاتصال بالإنترنت (كالأمر v)." },
+      PRN_NOREPLY_TOGGLE,   // [NO-REPLY]
     ],
     ota: [
       { k: "ota",         t: "الجهاز الرئيسي" },
@@ -455,6 +472,7 @@ const SYSTEMS = {
     toggles: [
       { k: "net_trace",  t: "تتبّع الشبكة", d: "يطبع تفاصيل الاتصال بالإنترنت في Serial Monitor." },
       { k: "link_trace", t: "تتبّع الوصلة مع Atmega", d: "يطبع ما يجري بين ESP32 و Atmega." },
+      PRN_NOREPLY_TOGGLE,   // [NO-REPLY]
     ],
     ota: [
       { k: "ota",         t: "بوابة ESP32" },
@@ -700,14 +718,15 @@ async function switchSys(next, force = false) {
   subs.forEach(u => u()); subs = [];
   cfg = null; st = null; cfgLoaded = stLoaded = false;
   $("permNotice").classList.add("hidden");
-  buildSettings(); renderDevice(); renderTools(); renderOta(); renderReport(); renderCamera();
+  buildSettings(); renderDevice(); renderTools(); renderOta(); renderReport(); renderCamera(); renderPair();
+  pairSentAt = 0;   // [PAIR]
   subs.push(onValue(ref(db, "system_config/" + sys), s => {
     cfg = s.val() || {}; cfgLoaded = true;
     refreshSettings(); renderDevice(); renderTools(); renderOta();
   }, permError));
   subs.push(onValue(ref(db, "system_status/" + sys), s => {
     st = s.val() || {}; stLoaded = true;
-    buildSettings(); renderDevice(); renderOta(); renderReport(); renderTools(); renderCamera();
+    buildSettings(); renderDevice(); renderOta(); renderReport(); renderTools(); renderCamera(); renderBusyStatus(); renderPair();
   }, permError));
 }
 document.querySelectorAll("#sysSwitch button").forEach(b => b.onclick = () => switchSys(b.dataset.sys));
@@ -792,13 +811,40 @@ function buildSettings() {
     if (!fs.length) continue;
     const card = document.createElement("div");
     card.className = "card";
-    card.innerHTML = `<h3>${g.icon} ${esc(g.title)}</h3>${g.sub ? `<div class="sub">${esc(g.sub)}</div>` : '<div style="height:10px"></div>'}<div class="fields"></div>`;
+    card.innerHTML = `<h3>${g.icon} ${esc(g.title)}</h3>${g.sub ? `<div class="sub">${esc(g.sub)}</div>` : '<div style="height:10px"></div>'}`
+      + (g.id === "busy" ? '<div id="busyStatus"></div>' : "")   // [TABLE-MODE]
+      + '<div class="fields"></div>';
     const grid = card.querySelector(".fields");
     for (const f of fs) grid.appendChild(fieldEl(f));
     wrap.appendChild(card);
   }
   if (!wrap.children.length) wrap.innerHTML = '<div class="card"><div class="empty">لا توجد إعدادات معروفة لهذا النظام بعد.</div></div>';
   refreshSettings();
+}
+
+// [TABLE-MODE] حالة إشارة BUSY كما يبلّغ بها الجهاز (system_status/<النظام>/busy)
+function renderBusyStatus() {
+  const box = $("busyStatus");
+  if (!box) return;
+  const b = st?.busy;
+  if (!stLoaded) { box.innerHTML = ""; return; }
+  if (!b || typeof b !== "object") {
+    box.innerHTML = '<div class="notice info" style="margin:0 0 12px">لم تصل حالة إشارة BUSY بعد: تظهر حين يعمل الجهاز بالنسخة الجديدة (والأتميجا v1.12 في نظام البوابة)، بعد أول نداء.</div>';
+    return;
+  }
+  const lines = [];
+  lines.push(`التوقيت الآن: <b>${b.mode === "busy" ? "بإشارة BUSY" : "بالجدول"}</b>`);
+  if (b.connected) lines.push('<span class="dot g"></span> BUSY موصول: رُئيت الإشارة منذ تشغيل الجهاز');
+  else lines.push('<span class="dot o"></span> لم تُرَ إشارة BUSY منذ تشغيل الجهاز: غير موصول أو معطّل' + (b.mode === "busy" ? " (والجهاز يعمل بالجدول احتياطاً)" : ""));
+  if (b.connected && b.last_file_heard === false) lines.push('<span class="dot r"></span> آخر كلمة لم تُنتج صوتاً: ملف مفقود من بطاقة SD أو الشريحة لم تستجب');
+  if (Number(b.files) > 0) {
+    let t = `الكلمات منذ التشغيل: <b>${Number(b.files)}</b>`;
+    if (b.connected) t += `، منها بلا صوت: <b>${Number(b.silent_files) || 0}</b>` + (b.last_silent_file ? ` (آخرها <span class="mono">${esc(b.last_silent_file)}</span>)` : "");
+    lines.push(t);
+  }
+  const at = Number(b.at) || 0;
+  if (at) lines.push(`<span style="opacity:.7">آخر تحديث ${esc(ago(at))}</span>`);
+  box.innerHTML = `<div class="notice ${b.connected ? "info" : ""}" style="margin:0 0 12px;line-height:1.9">${lines.join("<br>")}</div>`;
 }
 
 function fieldEl(f) {
@@ -932,7 +978,7 @@ function renderTools() {
   let html = "";
   for (const t of S.toggles) {
     const on = cfg?.[t.k] === true;
-    html += `<div class="tool-row"><div><div class="t">${esc(t.t)}</div><div class="d">${esc(t.d)}</div></div>
+    html += `<div class="tool-row"><div><div class="t">${esc(t.t)}</div><div class="d">${esc(t.d)}</div>${t.prnCfg ? prnCfgStatusHtml() : ""}</div>
       <label class="switch"><input type="checkbox" data-tog="${t.k}" ${on ? "checked" : ""} ${cfgLoaded ? "" : "disabled"}><span class="slider"></span></label></div>`;
   }
   const repPending = cfg?.report === true;
@@ -945,11 +991,16 @@ function renderTools() {
 
   wrap.querySelectorAll("[data-tog]").forEach(inp => inp.onchange = async () => {
     const k = inp.dataset.tog, v = inp.checked;
+    const isPrn = k === PRN_NOREPLY_TOGGLE.k;   // [NO-REPLY]
+    if (isPrn && v && !(await confirmBox("تفعيل «الطابعة لا ترد = سليمة»؟",
+        "ستُطبع التذاكر وتُقبل رموز الحجز حتى إن لم ترد الطابعة الحرارية. فإن نفد الورق والرد غائب أخذ الزبائن أرقاماً دون ورقة ولن يُنبَّه أحد. أصلح السلك ثم أطفئ الخيار.",
+        "نعم، فعّله"))) { inp.checked = false; return; }
     inp.disabled = true;
     try {
       await set(ref(db, `system_config/${sys}/${k}`), v);
       await addLog({ type: "toggle", key: k, to: v });
-      toast(v ? "فُعِّل التتبّع." : "أُوقف التتبّع.", "ok");
+      toast(isPrn ? (v ? "فُعِّل الخيار، ويصل إلى الطابعة خلال دقيقة تقريباً." : "أُطفئ الخيار.")
+                  : (v ? "فُعِّل التتبّع." : "أُوقف التتبّع."), "ok");
     } catch (e) { inp.checked = !v; permError(e); toast("لم يُحفظ التغيير.", "err"); }
     inp.disabled = false;
   });
@@ -973,6 +1024,120 @@ function renderTools() {
       toast("طُلبت إعادة التشغيل.", "ok");
     } catch (e) { permError(e); toast("لم يُرسَل الطلب.", "err"); bs.disabled = false; }
   };
+}
+
+// [PAIR] ربط الطابعة: الحالة من system_status/<النظام>/pairing، والأوامر إلى system_config/<النظام>/pairing
+const PAIR_RESULTS = {
+  window_open: ["نافذة الربط مفتوحة", "b"], window_expired: ["انتهت نافذة الربط دون ربط", "o"], cancelled: ["أُلغيت نافذة الربط", "n"],
+  confirming: ["يُرسل التأكيد إلى الطابعة…", "b"], paired: ["تمّ الربط", "g"], code_mismatch: ["الرمز لا يطابق رمز الطابعة", "r"],
+  no_answer: ["لم ترد الطابعة على التأكيد", "r"], no_window: ["لا نافذة ربط مفتوحة", "o"], no_such_printer: ["لم تطلب هذه الطابعة الربط", "o"],
+  unpaired: ["فُكّ ربط الطابعة", "o"], error: ["خطأ في الجهاز", "r"],
+};
+let pairSentAt = 0, pairSentAction = "";
+async function sendPairCmd(action, extra = {}) {
+  const id = Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+  await set(ref(db, `system_config/${sys}/pairing`), { id, action, ...extra, at: serverTimestamp() });
+  await addLog({ type: "pair", action, mac: extra.mac || "" });
+  pairSentAt = nowServer(); pairSentAction = action;   // بتوقيت الخادم، ليُقارن بـ at الذي يكتبه الجهاز
+}
+function renderPair() {
+  const wrap = $("pairWrap");
+  if (!wrap) return;
+  if (!stLoaded) { wrap.innerHTML = '<div class="empty">…</div>'; return; }
+  const p = st?.pairing;
+  if (!p || typeof p !== "object") {
+    wrap.innerHTML = '<div class="notice info" style="margin-top:0">لم تصل حالة الربط بعد: تظهر حين يعمل الجهاز الرئيسي بالنسخة الجديدة.</div>';
+    return;
+  }
+  const at = Number(p.at) || 0;
+  const left = p.window_open ? Math.max(0, Math.round((Number(p.window_left_s) || 0) - (nowServer() - at) / 1000)) : 0;
+  const open = p.window_open && left > 0;
+  const lines = [];
+  if (p.state === "paired") lines.push(`<span class="dot ${p.printer_heard ? "g" : "o"}"></span> مربوطة بالطابعة <span class="mono">${esc(p.printer)}</span>` + (p.printer_heard ? "" : " (لم تتكلم بعد منذ تشغيل الجهاز)"));
+  else if (p.state === "legacy") lines.push(`<span class="dot o"></span> تعمل بالعنوان المكتوب في الكود <span class="mono">${esc(p.printer)}</span>، ولم تُسمع بعد. تُحفظ وحدها أول ما تتصل، أو اربط طابعة جديدة.`);
+  else lines.push('<span class="dot r"></span> لا طابعة مربوطة: الجهاز لا يقبل أي طابعة حتى تربط واحدة.');
+  const r = PAIR_RESULTS[p.last_result];
+  if (r && p.last_result !== "window_open") lines.push(`<span class="pill ${r[1]}">${esc(r[0])}</span>` + (p.last_mac ? ` <span class="mono">${esc(p.last_mac)}</span>` : ""));
+  if (at) lines.push(`<span style="opacity:.7">آخر تحديث ${esc(ago(at))}</span>`);
+  let html = `<div style="line-height:1.9;margin-bottom:12px">${lines.join("<br>")}</div>`;
+
+  if (pairSentAt && at && at >= pairSentAt) pairSentAt = 0;   // كتب الجهاز حالته بعد طلبنا: نُفّذ
+  const pending = pairSentAt && nowServer() - pairSentAt < 75000;
+  if (open) {
+    html += `<div class="notice info" style="margin:0 0 12px">نافذة الربط مفتوحة (بقي نحو ${Math.ceil(left / 60)} دقيقة). شغّل الطابعة الجديدة: تكتب على شاشتها «Appairage» ثم رمزاً من 4 أرقام.</div>`;
+    const cands = Array.isArray(p.candidates) ? p.candidates : [];
+    if (!cands.length) html += '<div class="empty">لم تطلب أي طابعة الربط بعد…</div>';
+    for (const c of cands) {
+      html += `<div class="tool-row"><div><div class="t">الرمز: <b class="mono" style="font-size:1.3em;letter-spacing:.15em">${esc(c.code)}</b></div>
+        <div class="d">الطابعة <span class="mono">${esc(c.mac)}</span>. أكّد فقط إن كان الرمز على شاشتها هو نفسه.</div></div>
+        <button class="btn btn-primary" data-pair-confirm="${esc(c.mac)}" data-code="${esc(c.code)}" ${c.confirming || pending ? "disabled" : ""}>${c.confirming ? "يُؤكَّد…" : "تأكيد"}</button></div>`;
+    }
+    html += `<div class="tool-row"><div><div class="t">إلغاء النافذة</div></div><button class="btn" id="btnPairCancel" ${pending ? "disabled" : ""}>إلغاء</button></div>`;
+  } else {
+    html += `<div class="tool-row"><div><div class="t">ربط طابعة جديدة</div><div class="d">${pending && pairSentAction === "open" ? "أُرسل الطلب، ويقرؤه الجهاز خلال دقيقة تقريباً…" : "تُفتح نافذة 5 دقائق يقبل فيها الجهاز طلب ربط، ولا يُربط شيء إلا بتأكيدك."}</div></div>
+      <button class="btn btn-primary" id="btnPairOpen" ${pending || !cfgLoaded ? "disabled" : ""}>فتح نافذة الربط</button></div>`;
+  }
+  if (p.state !== "none") {
+    html += `<div class="tool-row"><div><div class="t">فكّ ربط الطابعة</div><div class="d">تنسى الطابعة هذا الجهاز ويرفضها الجهاز، حتى ربط جديد. (أو اضغط زر التذكرة 5 ثوانٍ عند تشغيل الطابعة)</div></div>
+      <button class="btn btn-danger" id="btnPairUnpair" ${pending ? "disabled" : ""}>فكّ الربط</button></div>`;
+  }
+  wrap.innerHTML = html;
+
+  const bo = $("btnPairOpen");
+  if (bo) bo.onclick = async () => {
+    bo.disabled = true;
+    try { await sendPairCmd("open"); toast("طُلب فتح نافذة الربط.", "ok"); }
+    catch (e) { permError(e); toast("لم يُرسَل الطلب.", "err"); }
+    renderPair();
+  };
+  const bc = $("btnPairCancel");
+  if (bc) bc.onclick = async () => {
+    try { await sendPairCmd("cancel"); toast("طُلب إلغاء النافذة.", "ok"); } catch (e) { permError(e); toast("لم يُرسَل الطلب.", "err"); }
+    renderPair();
+  };
+  const bu = $("btnPairUnpair");
+  if (bu) bu.onclick = async () => {
+    if (!(await confirmBox("فكّ ربط الطابعة؟", "لن يقبل الجهاز الرئيسي أي طابعة حتى تربط واحدة من جديد، ولن تطبع الطابعة الحالية بأرقامه.", "نعم، فكّ الربط"))) return;
+    try { await sendPairCmd("unpair"); toast("طُلب فكّ الربط.", "ok"); } catch (e) { permError(e); toast("لم يُرسَل الطلب.", "err"); }
+    renderPair();
+  };
+  wrap.querySelectorAll("[data-pair-confirm]").forEach(b => b.onclick = async () => {
+    const mac = b.dataset.pairConfirm, code = b.dataset.code;
+    if (!(await confirmBox(`هل تعرض الطابعة الرمز ${code}؟`, "أكّد فقط إن رأيت الرمز نفسه على شاشة الطابعة التي تريد ربطها. رمز مختلف يعني طابعة أخرى أو جهازاً يعترض الطريق.", "نعم، الرمز نفسه"))) return;
+    b.disabled = true;
+    try { await sendPairCmd("confirm", { mac, code: Number(code) }); toast("أُرسل التأكيد، ويقرؤه الجهاز خلال دقيقة تقريباً.", "ok"); }
+    catch (e) { permError(e); toast("لم يُرسَل التأكيد.", "err"); }
+    renderPair();
+  });
+}
+setInterval(() => { if (st?.pairing?.window_open || pairSentAt) renderPair(); }, 15000);
+
+// [NO-REPLY] حالة الخيار كما تبلّغ بها الطابعةُ الجهازَ الرئيسي (system_status/<النظام>/printer_cfg)
+function prnCfgStatusHtml() {
+  if (!stLoaded) return "";
+  const p = st?.printer_cfg;
+  if (!p || typeof p !== "object") {
+    return '<div class="d" style="margin-top:4px">لم تصل حالة هذا الخيار بعد: تظهر حين يعمل الجهاز الرئيسي والطابعة بنسختيهما الجديدتين.</div>';
+  }
+  const lines = [];
+  if (!queueOnline()) {
+    lines.push('<span class="dot o"></span> الجهاز غير متصل الآن: الحالة أدناه قد تكون قديمة');
+  }
+  if (p.printer_heard !== true) {
+    lines.push('<span class="dot o"></span> الطابعة لم تؤكّد الخيار (غير متصلة، أو نسختها أقدم من هذا التعديل)');
+  } else {
+    const app = p.applied === true;
+    if (typeof p.wanted === "boolean" && p.wanted !== app) lines.push('<span class="dot o"></span> بانتظار أن تطبّقه الطابعة');
+    else lines.push(`<span class="dot g"></span> الطابعة تعمل به: ${app ? "مفعّل" : "مطفأ"}`);
+    const ps = { ok: ["الطابعة الحرارية ترد، وفيها ورق", "g"], no_paper: ["لا ورق في الطابعة الحرارية", "r"],
+                 no_reply: ["الطابعة الحرارية لا ترد", "r"] }[p.printer_state];
+    if (ps) lines.push(`<span class="dot ${ps[1]}"></span> ${ps[0]}`);
+    if (app && p.printer_state === "no_reply") lines.push("⚠️ التذاكر تُطبع الآن دون أن يُعرف نفاد الورق.");
+    if (!app && p.printer_state === "no_reply") lines.push("الطابعة ترفض التذاكر الآن لأنها لا ترد.");
+  }
+  const at = Number(p.at) || 0;
+  if (at) lines.push(`<span style="opacity:.7">آخر تحديث ${esc(ago(at))}</span>`);
+  return `<div class="d" style="margin-top:6px;line-height:1.9">${lines.join("<br>")}</div>`;
 }
 
 // [CAM-STATUS] بطاقة الكاميرا. الجهاز يكتبها عند تغيّر الاتصال أو النسخة أو الوصلة، والعدّادات كل 10 دقائق،
@@ -1263,7 +1428,8 @@ async function addLog(entry) {
   try { await push(ref(db, "admin_log"), { ...entry, sys, at: serverTimestamp(), by: currentUser?.email || "" }); }
   catch (e) { /* السجلّ للعلم فقط؛ لا يوقف شيئاً إن فشل */ }
 }
-const TOG_NAMES = { df_trace: "تتبّع الصوت", net_trace: "تتبّع الشبكة", link_trace: "تتبّع الوصلة" };
+const TOG_NAMES = { df_trace: "تتبّع الصوت", net_trace: "تتبّع الشبكة", link_trace: "تتبّع الوصلة",
+                    printer_no_reply_ok: "الطابعة لا ترد = سليمة" };   // [NO-REPLY]
 const OTA_NAMES = { ota: "البرنامج الرئيسي", ota_printer: "الطابعة", ota_camera: "كاميرا QR", ota_atmega: "Atmega" };
 function renderLog(items) {
   const wrap = $("logWrap");
@@ -1278,6 +1444,8 @@ function renderLog(items) {
       }).join("<br>");
     } else if (it.type === "toggle") body = `${esc(TOG_NAMES[it.key] || it.key)}: ${it.to ? "تشغيل" : "إيقاف"}`;
     else if (it.type === "report") body = "طلب تقرير";
+    else if (it.type === "pair") body = ({ open: "فتح نافذة ربط الطابعة", cancel: "إلغاء نافذة الربط", confirm: "تأكيد رمز ربط الطابعة", unpair: "فكّ ربط الطابعة" }[it.action] || "ربط الطابعة")
+      + (it.mac ? ` <span class="mono">${esc(it.mac)}</span>` : "");   // [PAIR]
     else if (it.type === "restart") body = "طلب إعادة تشغيل";
     else if (it.type === "wifi") body = `تغيير شبكة الإنترنت إلى <span class="mono">${esc(it.to)}</span>`;
     else if (it.type === "wifi_cancel") body = "إلغاء طلب تغيير شبكة الإنترنت";
