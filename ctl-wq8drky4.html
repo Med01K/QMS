@@ -56,7 +56,7 @@ main{max-width:1100px;margin:0 auto;padding:20px 16px 120px}
 .gate .denied-mail{direction:ltr;display:inline-block;background:var(--red-bg);color:var(--red);padding:4px 12px;border-radius:8px;font-size:14px;margin-bottom:18px}
 
 /* ---------- اختيار النظام ---------- */
-.sys-switch{display:flex;gap:8px;background:#fff;padding:6px;border-radius:14px;box-shadow:var(--shadow);margin-bottom:18px;width:fit-content;max-width:100%;flex-wrap:wrap}
+.sys-switch{display:flex;gap:8px;background:#fff;padding:6px;border-radius:14px;box-shadow:var(--shadow);width:fit-content;max-width:100%;flex-wrap:wrap}
 .sys-switch button{border:0;background:transparent;padding:9px 18px;border-radius:10px;font-size:14.5px;font-weight:800;color:var(--muted);cursor:pointer}
 .sys-switch button.on{background:var(--primary);color:#fff}
 /* [SYS-LIVE] 2026-11-28 علامة النظام العامل على زرّه، ونوع الجهاز تحت اسم النسخة */
@@ -93,6 +93,9 @@ main{max-width:1100px;margin:0 auto;padding:20px 16px 120px}
 .notice.err{background:var(--red-bg);color:#991b1b}
 .notice.ok{background:var(--green-bg);color:#166534}
 .notice.info{background:var(--blue-bg);color:var(--secondary)}
+.notice .unk{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 10px}
+.notice .unk .mono{overflow-wrap:anywhere}
+.notice .btn-ghost{background:#fff;padding:7px 14px;font-size:13px}
 
 /* ---------- الإعدادات ---------- */
 .fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}
@@ -101,13 +104,15 @@ main{max-width:1100px;margin:0 auto;padding:20px 16px 120px}
 .field.invalid{border-color:var(--red);background:#fff5f5}
 .field.unsupported{opacity:.5}
 .f-head{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+.f-head .pill{white-space:nowrap;flex-shrink:0}
 .f-head label{font-size:14.5px;font-weight:800;color:var(--text)}
 .hint{font-size:12.5px;color:var(--muted);margin:4px 0 10px;font-weight:600}
 .f-row{display:flex;align-items:center;gap:8px}
-.f-row input[type=number]{width:130px;padding:8px 10px;border:1.5px solid var(--border);border-radius:10px;font-size:16px;font-weight:800;text-align:center;direction:ltr;color:var(--primary)}
+.f-row input[type=number],.f-row input[type=time]{width:130px;padding:8px 10px;border:1.5px solid var(--border);border-radius:10px;font-size:16px;font-weight:800;text-align:center;direction:ltr;color:var(--primary)}
 .f-row input:focus{outline:none;border-color:var(--secondary);box-shadow:0 0 0 3px var(--blue-bg)}
 .unit{font-size:13px;color:var(--muted);font-weight:700}
 .btn-reset{margin-inline-start:auto;border:0;background:var(--bg);color:var(--muted);border-radius:8px;padding:6px 10px;font-size:12px;font-weight:700;cursor:pointer}
+.btn-sign{border:1.5px solid var(--border);background:#fff;color:var(--primary);border-radius:10px;width:40px;height:40px;font-size:18px;font-weight:900;cursor:pointer}
 .btn-reset:hover{background:var(--blue-bg);color:var(--secondary)}
 .f-meta{font-size:12px;color:var(--muted);margin-top:8px;font-weight:600}
 .f-meta b{color:var(--text);font-weight:800}
@@ -259,7 +264,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:10px 0 0}
 
   <!-- اللوحة -->
   <div class="hidden" id="viewPanel">
-    <div style="display:flex;gap:12px;align-items:flex-start;flex-wrap:wrap;justify-content:space-between">
+    <div style="display:flex;gap:12px;align-items:flex-start;flex-wrap:wrap;justify-content:space-between;margin-bottom:18px">
       <div class="sys-switch" id="sysSwitch">
         <button data-sys="master">الجهاز الرئيسي ESP32</button>
         <button data-sys="gateway">نظام ESP32 + Atmega</button>
@@ -269,6 +274,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:10px 0 0}
     </div>
 
     <div class="notice err hidden" id="permNotice"></div>
+    <div class="notice warn hidden" id="connNotice">لا اتصال لهذه الصفحة بالإنترنت الآن، وما تراه هو آخر ما وصل. انتظر عودته قبل أن تغيّر شيئاً.</div>
 
     <div class="grid">
       <div class="card">
@@ -337,14 +343,15 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:10px 0 0}
       <h3>📶 شبكة الإنترنت (WiFi)</h3>
       <div class="sub">الشبكة التي يتّصل بها الجهاز الرئيسي والطابعة. هذه البيانات سرّية، لا يقرؤها ولا يغيّرها أحدٌ غيرك.</div>
       <div class="wifi-grid">
-        <div class="stat"><div class="k">اسم الشبكة المحفوظ</div><div class="v secret" id="wSsid">—</div></div>
+        <div class="stat"><div class="k">آخر شبكة أُرسلت إلى الجهاز</div><div class="v secret" id="wSsid">—</div></div>
         <div class="stat"><div class="k">كلمة السرّ</div><div class="v"><span class="secret" id="wPass">—</span><button class="btn-eye hidden" id="wEye" type="button">إظهار</button></div></div>
         <div class="stat"><div class="k">آخر طلب تغيير</div><div class="v" id="wState" style="font-size:14px">—</div></div>
       </div>
       <div class="notice err hidden" id="wErr"></div>
+      <div class="notice warn hidden" id="wNote"></div>
       <div class="wifi-form">
-        <div><label for="wNewSsid">اسم الشبكة الجديدة</label><input id="wNewSsid" autocomplete="off" spellcheck="false" maxlength="64"></div>
-        <div><label for="wNewPass">كلمة سرّها</label><div class="pw"><input id="wNewPass" type="password" autocomplete="new-password" spellcheck="false" maxlength="64"><button class="btn btn-ghost" id="wNewEye" type="button">إظهار</button></div></div>
+        <div><label for="wNewSsid">اسم الشبكة الجديدة</label><input id="wNewSsid" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="64"></div>
+        <div><label for="wNewPass">كلمة سرّها</label><div class="pw"><input id="wNewPass" type="password" autocomplete="new-password" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="64"><button class="btn btn-ghost" id="wNewEye" type="button">إظهار</button></div></div>
         <div style="display:flex;gap:8px"><button class="btn btn-primary" id="wSend" disabled>إرسال إلى الجهاز</button><button class="btn btn-ghost hidden" id="wCancel">إلغاء الطلب</button></div>
       </div>
       <div class="f-err" id="wFormErr"></div>
@@ -385,7 +392,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:10px 0 0}
 
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import { getDatabase, ref, onValue, update, set, push, serverTimestamp, query, orderByChild, limitToLast } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 
 // البريد الوحيد المسموح له (القواعد في Firebase تفرضه أيضاً، وهي الحماية الحقيقية)
@@ -412,6 +419,7 @@ const GROUPS = [
   { id: "voice",   icon: "🗣️", title: "إيقاع النداء الصوتي", sub: "كل قيمة هي الصمت الذي تسمعه في موضعها، ولا تؤثّر في غيرها." },
   { id: "busy",    icon: "🎚️", title: "شريحة الصوت DFPlayer (التوقيت وإشارة BUSY)", sub: "الكلمات تُوقَّت إمّا بجدول المدد وإمّا بإشارة BUSY، ولكلّ وضعٍ قيمه المستقلّة لا تمسّ الأخرى؛ فلا تظهر هنا إلا قيم الوضع المختار." },
   { id: "i2s",     icon: "🔊", title: "مكبّر الصوت (نسخ I2S)", sub: "فتح المكبّر وإغلاقه حول كل نداء." },
+  { id: "day",     icon: "🌅", title: "بداية اليوم", sub: "يبدأ الترقيم كلّ يوم من 1 ما دامت الطابعة متصلة. فإن كانت منقطعة بقيت الأرقام على حالها حتى تعود." },
   { id: "printer", icon: "🖨️", title: "الطابعة والحجز عبر الموقع", sub: "متى تُعدّ الطابعة منقطعة، وماذا يجري للحجز حينئذ." },
   { id: "power",   icon: "🌙", title: "توفير الطاقة", sub: "" },
 ];
@@ -444,6 +452,10 @@ const FIELDS = [
   { k: "audio_unmute_lead_ms", g: "i2s", t: "فتح المكبّر قبل النطق", h: "", u: "ms", min: 0, max: 500 },
   { k: "audio_mute_tail_ms",   g: "i2s", t: "إغلاق المكبّر بعد النطق", h: "", u: "ms", min: 0, max: 1000 },
 
+  // [DAILY-RESET] 2027-01-01: الساعة بالدقائق بعد منتصف الليل بتوقيت تونس (180 = 03:00)
+  { k: "daily_reset_enabled", g: "day", t: "البدء من 1 كلّ يوم", h: "مفعّل: تُصفَّر الأرقام مرّة في اليوم عند الساعة المختارة. معطّل: يستمرّ الترقيم من حيث انتهى.", bool: true, min: 0, max: 1 },
+  { k: "daily_reset_minute",  g: "day", t: "ساعة التصفير", h: "اختر ساعةً لا زبائن فيها. وإن كان الجهاز مطفأً عندها صفّر حين يُشغَّل وتتصل الطابعة. والحجوزات التي سبقت التصفير تُلغى.", u: "clock", min: 0, max: 1439 },
+
   { k: "printer_timeout_ms",   g: "printer", t: "مهلة انقطاع الطابعة", h: "إن لم يصل من الطابعة شيء خلالها عُدّت غير متصلة.", u: "s", min: 5000, max: 300000 },
   { k: "web_printer_grace_ms", g: "printer", t: "إبقاء الحجز مفتوحاً بعد انقطاع الطابعة", h: "ثم يُغلق الحجز عبر الموقع حتى تعود الطابعة. القيمة 0 تُغلقه فوراً.", u: "min", min: 0, max: 3600000 },
   { k: "offline_call_enabled", g: "printer", t: "النداء والطابعة منقطعة", h: "إن انقطعت الطابعة ولم يبقَ رقم معروف، ينادي «التالي» الرقم الذي بعد آخر رقم صدر، حتى لا يتعطّل الشبّاك.", bool: true, min: 0, max: 1 },
@@ -451,7 +463,8 @@ const FIELDS = [
   { k: "inactivity_sleep_timeout_ms", g: "power", t: "الدخول في وضع التوفير بعد خمول", h: "إن لم يُستعمل النظام هذه المدّة دخل وضع توفير الطاقة.", u: "min", min: 600000, max: 86400000 },
 ];
 const FIELD_BY_KEY = Object.fromEntries(FIELDS.map(f => [f.k, f]));
-const UNIT = { ms: { f: 1, n: "مللي ثانية" }, s: { f: 1000, n: "ثانية" }, min: { f: 60000, n: "دقيقة" } };
+const UNIT = { ms: { f: 1, n: "مللي ثانية" }, s: { f: 1000, n: "ثانية" }, min: { f: 60000, n: "دقيقة" }, clock: { f: 1, n: "بتوقيت تونس" } };
+const clockText = m => String(Math.floor(m / 60)).padStart(2, "0") + ":" + String(m % 60).padStart(2, "0");   // [DAILY-RESET]
 
 // [NO-REPLY] 2026-12-10 خيار الطابعة: system_config/<النظام>/printer_no_reply_ok، وحالته في system_status/<النظام>/printer_cfg
 const PRN_NOREPLY_TOGGLE = {
@@ -497,6 +510,7 @@ const OTA_STATE = {
   bad_name: ["اسم الملف غير صالح", "r"], no_camera: ["الكاميرا غير متصلة", "r"],
   waiting_fuses: ["بانتظار كتابة الفيوزات", "o"],   // [ATM-FUSES]
   waiting_idle: ["بانتظار لحظة هادئة", "o"],
+  programming: ["تُكتب على الأتميجا الآن", "b"], disabled: ["معطّل في هذه النسخة", "n"],
 };
 const ATM_WAIT_WHY = {
   calls: "النظام يخدم الزبائن الآن؛ تُكتب النسخة عند أوّل هدوءٍ يبلغ ثلاث دقائق.",
@@ -521,6 +535,8 @@ const REPORT_LABELS = {
   last_issued: "آخر تذكرة صدرت", on_screen: "الرقم على الشاشة", console: "الشبّاك", df_trace: "تتبّع الصوت",
   net_trace: "تتبّع الشبكة", link_trace: "تتبّع الوصلة", atmega_link: "الوصلة مع Atmega",
   atmega_confirmed: "قيم أكّدتها Atmega", link_frames: "إطارات الوصلة", link_bad_checksum: "إطارات تالفة",
+  audio_ready: "مخرج الصوت جاهز", audio_volume: "مستوى الصوت", files_played: "ملفات صوت شُغّلت", file_errors: "أخطاء ملفات الصوت",
+  audio_aborts: "نداءات قُطعت", audio_queue_overflow: "مرّات امتلاء طابور الصوت",   // نسخ I2S
 };
 
 // =====================================================================
@@ -548,7 +564,7 @@ function esc(s) { return String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;
 const allSt = { master: null, gateway: null };
 const VARIANT_KEYS = {
   i2s: FIELDS.filter(f => f.g === "i2s").map(f => f.k),     // لا تعرفها إلا نسخة I2S
-  df:  FIELDS.filter(f => f.g === "busy").map(f => f.k),    // لا تعرفها إلا نسخ DFPlayer
+  df:  FIELDS.filter(f => f.g === "busy").map(f => f.k).concat("gap_after_window_ms"),    // لا تعرفها إلا نسخ DFPlayer
 };
 const KINDS = {
   df:  { name: "الجهاز الرئيسي DF (شريحة DFPlayer)", short: "DF" },
@@ -621,6 +637,7 @@ function human(ms, f) {
   if (ms === undefined || ms === null || ms === "") return "—";
   const n = Number(ms);
   if (f && f.bool) return n ? "مفعّل" : "معطّل";
+  if (f && f.u === "clock") return clockText(n);   // [DAILY-RESET]
   if (!f || f.u === "ms") {
     if (Math.abs(n) >= 1000 && n % 100 === 0) return `${n} مللي ثانية (${(n / 1000).toLocaleString("en")} ث)`;
     return `${n} مللي ثانية`;
@@ -661,7 +678,8 @@ $("btnLogin").onclick = async () => {
   try { await signInWithPopup(auth, provider); }
   catch (e) {
     if (e.code === "auth/popup-blocked" || e.code === "auth/operation-not-supported-in-this-environment") {
-      await signInWithRedirect(auth, provider);
+      // [ANDROID] التحويل (signInWithRedirect) لا يعمل هنا: المتصفحات الحديثة تحجب تخزين firebaseapp.com عن هذا الموقع
+      toast("منع المتصفّح نافذة الدخول. اسمح بالنوافذ المنبثقة لهذه الصفحة، أو افتحها في Chrome نفسه لا من داخل تطبيق آخر، ثم أعِد المحاولة.", "err");
     } else if (e.code !== "auth/popup-closed-by-user" && e.code !== "auth/cancelled-popup-request") {
       toast("تعذّر الدخول: " + (e.message || e.code), "err");
     }
@@ -698,7 +716,15 @@ onAuthStateChanged(auth, user => {
 // =====================================================================
 function stopAll() { subs.forEach(u => u()); globalSubs.forEach(u => u()); subs = []; globalSubs = []; }
 
+let online = false, offTimer = 0;   // [CONN] 2027-01-01
 function startGlobal() {
+  globalSubs.push(onValue(ref(db, ".info/connected"), s => {
+    online = s.val() === true;
+    clearTimeout(offTimer);
+    if (online) $("connNotice").classList.add("hidden");
+    else offTimer = setTimeout(() => $("connNotice").classList.remove("hidden"), 6000);
+  }));
+  globalSubs.push(() => clearTimeout(offTimer));
   globalSubs.push(onValue(ref(db, ".info/serverTimeOffset"), s => { serverOffset = Number(s.val()) || 0; }));
   globalSubs.push(onValue(ref(db, "queue"), s => { queue = s.val() || {}; renderQueue(); renderSysSwitch(); }, () => {}));
   for (const k of ["master", "gateway"]) {   // [SYS-LIVE]
@@ -741,7 +767,7 @@ async function switchSys(next, force = false) {
   }, permError));
   subs.push(onValue(ref(db, "system_status/" + sys), s => {
     st = s.val() || {}; stLoaded = true;
-    buildSettings(); renderDevice(); renderOta(); renderReport(); renderTools(); renderCamera(); renderBusyStatus(); renderPair();
+    buildSettings(); renderDevice(); renderOta(); renderReport(); renderTools(); renderCamera(); renderBusyStatus(); renderDayStatus(); renderPair();
   }, permError));
 }
 document.querySelectorAll("#sysSwitch button").forEach(b => b.onclick = () => switchSys(b.dataset.sys));
@@ -792,15 +818,40 @@ function renderDevice() {
   $("dApplied").textContent = st.applied_at ? ago(st.applied_at) : "—";
   if (!st.fw) box.insertAdjacentHTML("beforeend", '<div class="notice info">لم يكتب هذا الجهاز حالته في Firebase بعد. تظهر حالته حين يعمل بنسخة تدعم الضبط عن بُعد ويتصل بالإنترنت.</div>');
   if (st.rejected) box.insertAdjacentHTML("beforeend", `<div class="notice err">رفض الجهاز قيماً خارج حدودها، فبقي على السابقة: <span class="mono">${esc(st.rejected)}</span></div>`);
-  if (st.unknown) {   // [SYS-LIVE] ما يخصّ النوع الآخر من الجهاز الرئيسي ليس خطأً، فيُعرض هادئاً
-    const keys = String(st.unknown).split(",").map(x => x.trim()).filter(Boolean);
+  // [UNKNOWN-VALUES] 2027-01-01: لكل اسم سببه، ويُحذف من هنا. ما حُذف من Firebase لا يُعرض ولو لم يكتب الجهاز حالته بعد.
+  if (st.unknown && cfgLoaded) {
+    const keys = String(st.unknown).split(",").map(x => x.trim()).filter(k => k && hasCfg(k));
     const other = kind === "df" ? "i2s" : kind === "i2s" ? "df" : null;
     const foreign = other ? keys.filter(k => VARIANT_KEYS[other].includes(k)) : [];
-    const rest = keys.filter(k => !foreign.includes(k));
-    if (foreign.length) box.insertAdjacentHTML("beforeend",
-      `<div class="notice info">${foreign.length === 1 ? "قيمةٌ خاصّة" : "قيمٌ خاصّة"} بـ«${esc(KINDS[other].name)}»، لا عمل لها في نسخة ${esc(KINDS[kind].short)} العاملة، فتجاهلها الجهاز ولا ضرر في ذلك: <span class="mono">${esc(foreign.join(", "))}</span></div>`);
-    if (rest.length) box.insertAdjacentHTML("beforeend", `<div class="notice warn">قيم لا تعرفها النسخة العاملة فتجاهلها: <span class="mono">${esc(rest.join(","))}</span></div>`);
+    const known = keys.filter(k => !foreign.includes(k) && FIELD_BY_KEY[k]);
+    const old = keys.filter(k => !foreign.includes(k) && !FIELD_BY_KEY[k]);
+    const say = (list, text) => {
+      if (!list.length) return;
+      const n = document.createElement("div");
+      n.className = "notice info";
+      n.innerHTML = `${text}<div class="unk">${list.map(k => `<span class="mono">${esc(k)}</span>`).join(" ")}</div>
+        <button class="btn btn-ghost" type="button">احذفها من Firebase</button>`;
+      n.querySelector("button").onclick = () => cleanValues(list);
+      box.appendChild(n);
+    };
+    say(old, "أسماءٌ من نسخٍ سابقة حلّت محلّها أسماءٌ جديدة، وبقيت محفوظةً في Firebase بلا عمل. يتجاهلها الجهاز، ولا ضرر في حذفها:");
+    say(known, "قيمٌ لا تعرفها النسخة العاملة الآن، لأنها أُضيفت في نسخةٍ أحدث أو تخصّ جهازاً آخر، فتجاهلها الجهاز:");
+    if (other) say(foreign, `قيمٌ خاصّة بـ«${esc(KINDS[other].name)}»، لا عمل لها في نسخة ${esc(KINDS[kind].short)} العاملة، فتجاهلها الجهاز:`);
   }
+}
+
+// [UNKNOWN-VALUES] حذف قيم لا عمل لها من system_config/<النظام>/values
+async function cleanValues(keys) {
+  if (!(await confirmBox(keys.length === 1 ? "حذف هذه القيمة؟" : "حذف هذه القيم؟",
+      `ستُحذف من إعدادات «${SYSTEMS[sys].name}»: ${keys.join("، ")}. لا يتغيّر شيء في عمل النسخة الحالية.`, "نعم، احذفها"))) return;
+  const upd = {};
+  for (const k of keys) upd["values/" + k] = null;
+  try {
+    await update(ref(db, "system_config/" + sys), upd);
+    await addLog({ type: "clean", to: keys.join(", ") });
+    toast("حُذفت من Firebase.", "ok");
+  } catch (e) { permError(e); toast("لم تُحذف.", "err"); }
+  renderDevice();
 }
 
 // =====================================================================
@@ -822,12 +873,17 @@ function audioModeNow() {
 }
 function applyModeVisibility() {
   const m = audioModeNow();
-  document.querySelectorAll(".field[data-mode]").forEach(el => el.classList.toggle("hidden", Number(el.dataset.mode) !== m));
+  document.querySelectorAll(".field[data-mode]").forEach(el => el.classList.toggle("hidden", Number(el.dataset.mode) !== m && !invalid.has(el.dataset.k)));
 }
 function hasCfg(k) { return cfg?.values && Object.prototype.hasOwnProperty.call(cfg.values, k); }
 
 let builtFor = "";
 function buildSettings() {
+  if (!stLoaded) {   // كانت تظهر خانات كل النسخ لحظةً (أو طويلاً على شبكة ضعيفة) ثم تختفي
+    builtFor = "";
+    $("settingsWrap").innerHTML = '<div class="card"><div class="empty">تُقرأ إعدادات الجهاز…</div></div>';
+    return;
+  }
   const supportKey = sys + "|" + FIELDS.map(f => fieldShown(f) ? 1 : 0).join("");
   if (builtFor === supportKey && $("settingsWrap").children.length) { refreshSettings(); return; }
   builtFor = supportKey;
@@ -839,6 +895,7 @@ function buildSettings() {
     card.className = "card";
     card.innerHTML = `<h3>${g.icon} ${esc(g.title)}</h3>${g.sub ? `<div class="sub">${esc(g.sub)}</div>` : '<div style="height:10px"></div>'}`
       + (g.id === "busy" ? '<div id="busyStatus"></div>' : "")   // [TABLE-MODE]
+      + (g.id === "day" ? '<div id="dayStatus"></div>' : "")     // [DAILY-RESET]
       + '<div class="fields"></div>';
     const grid = card.querySelector(".fields");
     for (const f of fs) grid.appendChild(fieldEl(f));
@@ -873,14 +930,35 @@ function renderBusyStatus() {
   box.innerHTML = `<div class="notice ${b.connected ? "info" : ""}" style="margin:0 0 12px;line-height:1.9">${lines.join("<br>")}</div>`;
 }
 
+// [DAILY-RESET] ماذا جرى لتصفير اليوم (system_status/<النظام>/daily_reset)
+function renderDayStatus() {
+  const box = $("dayStatus");
+  if (!box) return;
+  const d = st?.daily_reset;
+  if (!d || typeof d !== "object") { box.innerHTML = ""; return; }
+  const last = Number(d.last_at) || 0, before = Number(d.before) || 0;
+  const lastTxt = last ? `آخر تصفير: <b>${esc(fmtTime(last))}</b>` + (before ? `، وكان آخر رقم صدر قبله <b>${before}</b>` : "") : "لم يجرِ تصفير بعد.";
+  const S = {
+    ok:           ["g", "الترقيم يسير كما ينبغي، والتصفير القادم في ساعته."],
+    wait_printer: ["o", "حان التصفير، والجهاز ينتظر اتصال الطابعة."],
+    wait_clock:   ["o", "لم يعرف الجهاز الساعة بعد، فلا تصفير حتى يعرفها."],
+    kept:         ["o", "بدأ العمل اليوم قبل أن يتيسّر التصفير، فبقي الترقيم متّصلاً حفظاً لدور الحاضرين."],
+    off:          ["", "التصفير اليوميّ معطّل."],
+  }[d.state] || ["", ""];
+  box.innerHTML = `<div class="notice info" style="margin:0 0 12px;line-height:1.9"><span class="dot ${S[0]}" style="margin-inline-end:8px"></span>${S[1]}<br>${lastTxt}</div>`;
+}
+
 function fieldEl(f) {
   const el = document.createElement("div");
   el.className = "field"; el.dataset.k = f.k;
   if (f.mode !== undefined) el.dataset.mode = String(f.mode);
-  const lim = f.bool ? "" : `المسموح: <b>${human(f.min, f)}</b> إلى <b>${human(f.max, f)}</b>`;
+  const lim = f.bool || f.u === "clock" ? "" : `المسموح: <b>${human(f.min, f)}</b> إلى <b>${human(f.max, f)}</b>`;
   const input = f.bool
     ? `<label class="switch"><input type="checkbox" class="inp"><span class="slider"></span></label><span class="unit st-text"></span>`
-    : `<input type="number" class="inp" step="1" inputmode="numeric"><span class="unit">${UNIT[f.u].n}</span>`;
+    : f.u === "clock" ? `<input type="time" class="inp" step="60" required><span class="unit">${UNIT.clock.n}</span>`   // [DAILY-RESET]
+    : `<input type="number" class="inp" step="1" inputmode="numeric">`
+      + (f.min < 0 ? '<button class="btn-sign" type="button" title="موجب أو سالب" aria-label="موجب أو سالب">±</button>' : "")   // [ANDROID] لوحة أرقام الهاتف قد تخلو من السالب
+      + `<span class="unit">${UNIT[f.u].n}</span>`;
   el.innerHTML = `
     <div class="f-head"><label>${esc(f.t)}</label><span class="pill src"></span></div>
     ${f.h ? `<p class="hint">${esc(f.h)}</p>` : '<div style="height:8px"></div>'}
@@ -889,8 +967,19 @@ function fieldEl(f) {
     <div class="f-err"></div>`;
   const inp = el.querySelector(".inp");
   if (f.bool) inp.addEventListener("change", () => onEdit(f, inp.checked ? 1 : 0));
+  else if (f.u === "clock") inp.addEventListener("input", () => {   // [DAILY-RESET] "HH:MM" => دقائق
+    const m = /^(\d{2}):(\d{2})/.exec(inp.value);
+    onEditNumber(f, m ? String(Number(m[1]) * 60 + Number(m[2])) : "");
+  });
   else inp.addEventListener("input", () => onEditNumber(f, inp.value));
   el.querySelector(".btn-reset").onclick = () => onReset(f);
+  const sign = el.querySelector(".btn-sign");   // [ANDROID]
+  if (sign) sign.onclick = () => {
+    const n = Number(inp.value);
+    if (inp.value === "" || !n) { inp.focus(); return; }
+    inp.value = String(-n);
+    onEditNumber(f, inp.value);
+  };
   return el;
 }
 
@@ -947,7 +1036,8 @@ function markField(f, rewriteInput = false) {
     if (rewriteInput || document.activeElement !== inp) inp.checked = Number(shown) === 1;
     el.querySelector(".st-text").textContent = inp.checked ? "مفعّل" : "معطّل";
   } else if ((rewriteInput || document.activeElement !== inp) && !invalid.has(f.k)) {
-    inp.value = (shown === undefined || shown === null || shown === "") ? "" : String(Number(shown) / UNIT[f.u].f);
+    inp.value = (shown === undefined || shown === null || shown === "") ? ""
+              : f.u === "clock" ? clockText(Number(shown)) : String(Number(shown) / UNIT[f.u].f);   // [DAILY-RESET]
     if (changed && edits[f.k] === null) inp.value = "";
     inp.placeholder = changed && edits[f.k] === null ? "قيمة الكود" : "";
   }
@@ -977,6 +1067,7 @@ $("btnDiscard").onclick = () => { edits = {}; invalid.clear(); FIELDS.forEach(f 
 $("btnSave").onclick = async () => {
   const keys = Object.keys(edits);
   if (!keys.length || invalid.size) return;
+  if (!online) { toast("لا اتصال بالإنترنت الآن، فلم يُحفظ شيء. أعِد المحاولة حين يعود.", "err"); return; }   // [CONN] كانت تبدو محفوظة وهي لم تُرسَل
   $("btnSave").disabled = true;
   const newRev = (Number(cfg?.rev) || 0) + 1;
   const upd = { rev: newRev };
@@ -1283,10 +1374,15 @@ async function fzConfirm(extra) {
 function fzRequest(id) {
   return { id, chip: fz.chip, low: fz.low.toUpperCase(), high: fz.high.toUpperCase(), ext: fz.ext.toUpperCase() };
 }
-function renderOta() {
+// [OTA-KEEP] 2027-01-01: لا يُعاد بناء القسم إلا إن تغيّر ما يعرضه: كان كل خبر من الجهاز يعيده، فتُغلق لوحة مفاتيح الهاتف أثناء الكتابة
+let otaShown = "";
+function renderOta(force = false) {
   const wrap = $("otaWrap");
+  const now = JSON.stringify([sys, cfgLoaded, SYSTEMS[sys].ota.map(o => [cfg?.[o.k], st?.[o.k]]), st?.atm_fuses]);
+  if (!force && now === otaShown && wrap.children.length) return;
+  otaShown = now;
   const keep = {};
-  wrap.querySelectorAll("input[data-ota]").forEach(i => { keep[i.dataset.ota] = { v: i.value, f: document.activeElement === i }; });
+  wrap.querySelectorAll("input[data-ota]").forEach(i => { keep[i.dataset.ota] = { v: i.value, f: document.activeElement === i, a: i.selectionStart, b: i.selectionEnd }; });
   const fzAct = wrap.querySelector("input[data-fz]:focus");   // [ATM-FUSES]
   if (fzAct) keep.__fz = fzAct.dataset.fz;
   let html = "";
@@ -1294,7 +1390,7 @@ function renderOta() {
     const want = cfg?.[o.k]?.file || "";
     const s = st?.[o.k] || {};
     const [stName, stCls] = OTA_STATE[s.state] || [s.state || "لا معلومات بعد", "n"];
-    const prog = typeof s.progress === "number" && s.state === "downloading" ? s.progress : null;
+    const prog = typeof s.progress === "number" && (s.state === "downloading" || s.state === "programming") ? s.progress : null;
     html += `<div class="ota">
       <div class="ota-head"><b>${esc(o.t)}</b><span class="pill ${stCls}">${esc(stName)}</span></div>
       <div class="ota-line">يعمل الآن: ${s.running ? `<code>${esc(s.running)}</code>` : "—"}
@@ -1303,7 +1399,7 @@ function renderOta() {
       ${s.error ? (ATM_WAIT_WHY[s.error] ? `<div class="ota-line">${esc(ATM_WAIT_WHY[s.error])}</div>` : `<div class="ota-line" style="color:var(--red)">${esc(s.error)}</div>`) : ""}
       ${prog !== null ? `<div class="progress"><div style="width:${Math.min(100, prog)}%"></div></div>` : ""}
       <div class="ota-form">
-        <input data-ota="${o.k}" placeholder="${otaIsHex(o.k) ? "MasterV1.7.ino.hex" : "MasterV2.6.4.bin"}" autocomplete="off" spellcheck="false">
+        <input data-ota="${o.k}" placeholder="${otaIsHex(o.k) ? "MasterV1.7.ino.hex" : "MasterV2.6.4.bin"}" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false">
         <button class="btn btn-primary" data-ota-go="${o.k}" ${cfgLoaded ? "" : "disabled"}>ابدأ التحديث</button>
         ${want ? `<button class="btn btn-ghost" data-ota-clear="${o.k}">امسح الطلب</button>` : ""}
       </div>
@@ -1311,7 +1407,7 @@ function renderOta() {
     </div>`;
   }
   wrap.innerHTML = html;
-  wrap.querySelectorAll("input[data-ota]").forEach(i => { const k = keep[i.dataset.ota]; if (k) { i.value = k.v; if (k.f) i.focus(); } });
+  wrap.querySelectorAll("input[data-ota]").forEach(i => { const k = keep[i.dataset.ota]; if (k) { i.value = k.v; if (k.f) { i.focus(); i.setSelectionRange(k.a, k.b); } } });
   // [ATM-FUSES]
   const fzFocus = keep.__fz;
   wrap.querySelectorAll("input[data-fz]").forEach(i => {
@@ -1319,7 +1415,7 @@ function renderOta() {
     if (fzFocus === i.dataset.fz) i.focus();
   });
   const chipSel = wrap.querySelector("[data-fz-chip]");
-  if (chipSel) chipSel.onchange = () => { fz.chip = chipSel.value; Object.assign(fz, FZ_PRESETS[fz.chip]); renderOta(); };
+  if (chipSel) chipSel.onchange = () => { fz.chip = chipSel.value; Object.assign(fz, FZ_PRESETS[fz.chip]); renderOta(true); };
   const firstBox = wrap.querySelector("[data-fz-first]");
   if (firstBox) firstBox.onchange = () => { fz.first = firstBox.checked; };
   const fzGo = wrap.querySelector("[data-fz-go]");
@@ -1333,6 +1429,7 @@ function renderOta() {
       await set(ref(db, `system_config/${sys}/atm_fuses`), req);
       await addLog({ type: "fuses", key: "atm_fuses", to: `${req.chip} L${req.low} H${req.high} E${req.ext}` });
       toast("أُرسل طلب كتابة الفيوزات.", "ok");
+      renderOta(true);
     } catch (e) { permError(e); toast("لم يُرسَل الطلب.", "err"); fzGo.disabled = false; }
   };
 
@@ -1363,8 +1460,11 @@ function renderOta() {
         else await set(ref(db, `system_config/${sys}/${k}/file`), file);
         await addLog({ type: "ota", key: k, to: file });
       }
+      const cur = wrap.querySelector(`input[data-ota="${k}"]`);   // ربما أُعيد بناء القسم أثناء الإرسال
+      if (cur) cur.value = "";
       inp.value = "";
       toast("أُرسل طلب التحديث.", "ok");
+      renderOta(true);
     } catch (e) { permError(e); toast("لم يُرسَل الطلب.", "err"); b.disabled = false; }
   });
   wrap.querySelectorAll("[data-ota-clear]").forEach(b => b.onclick = async () => {
@@ -1390,11 +1490,19 @@ function renderWifi() {
   $("wPass").textContent = !ok || !wifi.ssid ? "—" : (pw === "" ? "(بلا كلمة سرّ)" : (wifiReveal ? pw : "•".repeat(Math.min(12, Math.max(8, pw.length)))));
   $("wEye").classList.toggle("hidden", !ok || pw === "");
   $("wEye").textContent = wifiReveal ? "إخفاء" : "إظهار";
-  let st = "—";
-  if (ok && wifi.update === true) st = `<span class="pill o">بانتظار الجهاز</span>`;
-  else if (ok && wifi.status === "applied") st = `<span class="pill g">استلمه الجهاز وأعاد التشغيل عليه</span>`;
-  else if (ok && wifi.status === "cancelled") st = `<span class="pill n">أُلغي</span>`;
-  if (ok && wifi.requested_at) st += ` <span class="unit">${esc(ago(wifi.requested_at))}</span>`;
+  // [WIFI-RESULT] 2027-01-01: كل ما يكتبه الجهاز من نتائج. كان الرجوع عن الشبكة والفشل يظهران «—»
+  const W = {
+    pending: ["بانتظار الجهاز", "o"], testing: ["يجرّبها الجهاز الآن", "b"], applied: ["اتّصل بها الجهاز", "g"],
+    cancelled: ["أُلغي", "n"], rolled_back: ["لم يتّصل بها، فرجع إلى السابقة", "r"],
+    rolled_back_default: ["لم يتّصل بها، فرجع إلى شبكة الكود", "r"], failed: ["لم يتّصل بأيّ شبكة حينها", "r"],
+  }[ok ? (wifi.update === true ? "pending" : wifi.status) : ""];
+  const wAt = ok ? (wifi.update === true ? wifi.requested_at : (wifi.status_at || wifi.requested_at)) : 0;
+  const st = W ? `<span class="pill ${W[1]}">${W[0]}</span>` + (wAt ? ` <span class="unit">${esc(ago(wAt))}</span>` : "") : "—";
+  const bad = ok && wifi.update !== true && ["rolled_back", "rolled_back_default", "failed"].includes(wifi.status);
+  $("wNote").classList.toggle("hidden", !bad);
+  if (bad) $("wNote").innerHTML = `تعذّر الاتصال بـ<span class="mono">${esc(wifi.failed_ssid || wifi.ssid || "—")}</span>` +
+    (wifi.fail_reason_text ? `، والسبب كما سجّله الجهاز: <span class="mono">${esc(wifi.fail_reason_text)}</span>` : "") +
+    (wifi.connected_ssid ? `. وهو متّصل الآن بـ<span class="mono">${esc(wifi.connected_ssid)}</span>.` : ".");
   $("wState").innerHTML = st;
   $("wCancel").classList.toggle("hidden", !(ok && wifi.update === true));
   checkWifiForm();
@@ -1478,6 +1586,8 @@ function renderLog(items) {
     else if (it.type === "wifi") body = `تغيير شبكة الإنترنت إلى <span class="mono">${esc(it.to)}</span>`;
     else if (it.type === "wifi_cancel") body = "إلغاء طلب تغيير شبكة الإنترنت";
     else if (it.type === "ota") body = it.to ? `تحديث ${esc(OTA_NAMES[it.key] || it.key)} إلى <span class="mono">${esc(it.to)}</span>` : `مسح طلب تحديث ${esc(OTA_NAMES[it.key] || it.key)}`;
+    else if (it.type === "fuses") body = `كتابة فيوزات Atmega: <span class="mono">${esc(it.to)}</span>`;
+    else if (it.type === "clean") body = `حذف قيم لا عمل لها: <span class="mono">${esc(it.to)}</span>`;
     else body = esc(it.type || "");
     return `<div class="log-item"><div class="log-top"><span class="pill b">${esc(String(it.type || "").startsWith("wifi") ? "شبكة WiFi" : (SYSTEMS[it.sys]?.name || it.sys || ""))}</span>
       <span>${esc(fmtTime(it.at))}</span>${it.rev ? `<span>· تعديل #${esc(it.rev)}</span>` : ""}</div><div class="log-body">${body}</div></div>`;
