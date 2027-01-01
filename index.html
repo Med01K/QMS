@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!-- index-v3.html: نسخة من index.html كما هي، مع فكرتين فقط من index-v2.html (2026-12-04):
-     1) زر «احجز تذكرتك بحساب Google» بشكل V2.  2) في تتبّع التذكرة: «نبّهني عندما يبقى قبلي: 10 أشخاص» في سطر واحد تحت الأرقام. -->
+     1) زر «احجز تذكرتك بحساب Google» بشكل V2.  2) في تتبّع التذكرة: «نبّهني عندما يبقى قبلي: 10 أشخاص» في سطر واحد فوق الأرقام. -->
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
@@ -941,7 +941,7 @@ body[dir="rtl"] .track-chip.active {
 }
 .track-margin-unit { display: block; font-size: 12px; color: var(--muted); margin-top: 6px; }
 /* [V3 ← V2] «نبّهني عندما يبقى قبلي: 10 أشخاص» في سطر واحد فوق الأرقام، بنفس تصميم الصفحة */
-.track-margin-row { margin-top: 10px; font-size: 13px; color: #334155; }   /* تحت الأرقام */
+.track-margin-row { margin-bottom: 10px; font-size: 13px; color: #334155; }   /* فوق الأرقام */
 .track-margin-row .track-margin-label { display: inline; margin: 0; }
 .track-margin-row .track-margin-unit { display: inline; margin: 0; font-size: 13px; color: var(--primary); }
 
@@ -1293,11 +1293,11 @@ body[dir="rtl"] .track-card.is-active.ph-done .btn-ghost:hover { background: var
             <input type="text" id="trackInput" class="track-input" inputmode="numeric" pattern="[0-9]*" maxlength="3" placeholder="000" autocomplete="off" enterkeyhint="go">
 
             <div class="track-margin">
-                <div class="track-chips" data-track-chips></div>
                 <div class="track-margin-row">
                     <span class="track-margin-label" id="lblTrackMargin">نبّهني عندما يبقى قبلي</span>:
                     <b class="track-margin-unit" id="lblTrackMarginUnit">10 أشخاص</b>
                 </div>
+                <div class="track-chips" data-track-chips></div>
             </div>
 
             <button type="button" class="btn-primary btn-track" id="trackStartBtn">
@@ -1331,11 +1331,11 @@ body[dir="rtl"] .track-card.is-active.ph-done .btn-ghost:hover { background: var
             <div class="track-status" id="trackStatus"></div>
 
             <div class="track-margin track-active-margin">
-                <div class="track-chips" data-track-chips></div>
                 <div class="track-margin-row">
                     <span class="track-margin-label" id="lblTrackMargin2">نبّهني عندما يبقى قبلي</span>:
                     <b class="track-margin-unit" id="lblTrackMarginUnit2">10 أشخاص</b>
                 </div>
+                <div class="track-chips" data-track-chips></div>
             </div>
 
             <!-- [TRACK-NOTIF-POS] حالة الإشعارات تحت اختيار الهامش لا فوقه -->
@@ -2073,8 +2073,17 @@ function fetchWithTimeout(url, opts, ms) {
     const t = setTimeout(() => ctrl.abort(), ms);
     return fetch(url, { ...opts, signal: ctrl.signal }).finally(() => clearTimeout(t));
 }
+/* [TS-SOFT] 2026-12-28 — على شبكة ضعيفة (نحو 30 كيلوبايت/ث) قد لا يكتمل تحقق Cloudflare أبداً، وكان سكربته
+   يُنتظر بلا مهلة. الآن: مهلة لتحميل السكربت ومهلة للتحقق (تُحسبان والصفحة ظاهرة فقط)، فإن لم يأتِ رمز
+   يُرسَل الاشتراك بدونه ويقبله الـ Worker بحد أضيق للتذكرة. التحقق يرفع الحد فقط ولا يمنع الإشعارات. */
+const TS_LOAD_MS = 15000;
+const TS_SOLVE_MS = 15000;
 async function runTurnstileWidget() {
-    if (!(await loadTurnstile()) || !window.turnstile) return "";
+    const loaded = await new Promise((resolve) => {
+        const stop = visibleTimeout(() => resolve(false), TS_LOAD_MS);
+        loadTurnstile().then((ok) => { stop(); resolve(ok); }, () => { stop(); resolve(false); });
+    });
+    if (!loaded || !window.turnstile) return "";
     const wrap = tsWrapEl();
     const box = wrap.querySelector(".ts-widget");
     return new Promise((resolve) => {
@@ -2109,7 +2118,7 @@ async function runTurnstileWidget() {
                 "after-interactive-callback": () => wrap.classList.remove("show")
             });
         } catch (e) { finish(""); return; }
-        arm(25000);
+        arm(TS_SOLVE_MS);   // [TS-SOFT] كانت 25 ثانية
     });
 }
 function solveTurnstile() {
@@ -3912,13 +3921,8 @@ async function doRegisterTrackPush() {
         }, WATCH_FETCH_TIMEOUT_MS);
         // [TURNSTILE] الاشتراك الجديد يحتاج رمز تحقق؛ التجديد (الهاتف نفسه والرقم نفسه) لا يحتاجه
         const isRenewal = !!(track.pushOk && track.token === token);
-        let firstTs = isRenewal ? "" : await getTurnstileToken();
-        // [LOCK-FIX] تعذّر التحقق (غالباً أُقفل الهاتف أثناءه أو ضعفت الشبكة): محاولة ثانية والصفحة ظاهرة
-        if (!isRenewal && !firstTs && TURNSTILE_SITE_KEY) {
-            await whenVisible();
-            if (!track || track.ticket !== ticketAtStart || !track.notify) return false;
-            firstTs = await getTurnstileToken();
-        }
+        // [TS-SOFT] إن لم يكتمل التحقق يُرسَل الاشتراك بلا رمز (كانت هنا محاولة تحقق ثانية تضاعف الانتظار)
+        const firstTs = isRenewal ? "" : await getTurnstileToken();
         let res;
         try {
             res = await postWatch(firstTs);
