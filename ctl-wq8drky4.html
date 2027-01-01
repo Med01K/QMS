@@ -515,13 +515,15 @@ const FIELDS = [
   { k: "audio_mute_tail_ms",   g: "i2s", t: "إغلاق المكبّر بعد النطق", h: "", u: "ms", min: 0, max: 1000 },
 
   // [DAILY-RESET] 2027-01-01: الساعة بالدقائق بعد منتصف الليل بتوقيت تونس (180 = 03:00)
-  { k: "daily_reset_enabled", g: "quick", t: "البدء من 1 كلّ يوم", h: "مفعّل: تُصفَّر الأرقام مرّة في اليوم عند الساعة المختارة. معطّل: يستمرّ الترقيم من حيث انتهى.", bool: true, min: 0, max: 1 },
-  { k: "daily_reset_minute",  g: "quick", t: "ساعة التصفير", h: "بتوقيت تونس. اختر ساعةً لا زبائن فيها. وإن كان الجهاز مطفأً عندها صفّر حين يُشغَّل وتتصل الطابعة. والحجوزات التي سبقت التصفير تُلغى.", u: "clock", min: 0, max: 1439 },
-  // [BOOK-HOURS] 2027-01-01
-  { k: "web_booking_enabled",  g: "quick", t: "الحجز عبر الموقع", h: "معطّل: يختفي الحجز من الموقع، ويبقى تتبّع التذاكر الورقية. مفعّل: يُفتح في الساعات المختارة والطابعة متصلة.", bool: true, min: 0, max: 1 },
-  { k: "web_booking_from_min", g: "quick", t: "يُفتح الحجز", h: "الساعتان بتوقيت تونس. إن تساوت ساعتا الفتح والإغلاق بقي الحجز مفتوحاً طوال اليوم. واجعل الفتح بعد ساعة التصفير حتى لا يسقط حجزُ أحد.", u: "clock", min: 0, max: 1439 },
-  { k: "web_booking_to_min",   g: "quick", t: "يُغلق الحجز", h: "ما كُتب من طلبات قبل الإغلاق يُعالَج كالعادة، والحجوزات القائمة لا تُمسّ.", u: "clock", min: 0, max: 1439 },
+  { k: "daily_reset_enabled",    g: "quick", t: "التصفير والطابعة متصلة", h: "مفعّل: يبدأ الترقيم من 1 كلّ يوم عند ساعة التصفير ما دامت الطابعة متصلة. وإن كانت منقطعة ساعتها صُفّر حين تتصل، ما لم يبدأ النداء قبلها.", bool: true, min: 0, max: 1 },
+  { k: "daily_reset_no_printer", g: "quick", t: "التصفير والطابعة منقطعة", h: "مفعّل: تُصفَّر الأرقام عند ساعة التصفير ولو لم تكن الطابعة متصلة. معطّل: تبقى الأرقام محفوظة ويستمرّ العدّ حتى تتصل.", bool: true, min: 0, max: 1 },
+  { k: "daily_reset_minute",     g: "quick", t: "ساعة التصفير", h: "بتوقيت تونس، وهي واحدة للحالين. وإن كان الجهاز مطفأً عندها صفّر بعد تشغيله. والحجوزات التي سبقت التصفير تُلغى.", u: "clock", min: 0, max: 1439 },
   { k: "offline_call_enabled", g: "quick", t: "النداء والطابعة منقطعة", h: "إن انقطعت الطابعة ولم يبقَ رقم معروف، ينادي «التالي» الرقم الذي بعد آخر رقم صدر، حتى لا يتعطّل الشبّاك.", bool: true, min: 0, max: 1 },
+  // [BOOK-HOURS] [HOURS-SWITCH] 2027-01-01
+  { k: "web_booking_enabled",  g: "quick", t: "الحجز عبر الموقع", h: "معطّل: يختفي الحجز من الموقع، ويبقى تتبّع التذاكر الورقية. مفعّل: يُفتح ما دامت الطابعة متصلة.", bool: true, min: 0, max: 1 },
+  { k: "web_booking_hours_enabled", g: "quick", t: "ساعات محدّدة للحجز", h: "معطّل: الحجز مفتوح طوال اليوم. مفعّل: تختار ساعة فتحه وساعة إغلاقه.", bool: true, min: 0, max: 1 },
+  { k: "web_booking_from_min", g: "quick", when: "web_booking_hours_enabled", t: "يُفتح الحجز", h: "بتوقيت تونس. واجعل الفتح عند ساعة التصفير أو بعدها حتى لا يسقط حجزُ أحد. وإن تساوت الساعتان بقي الحجز مفتوحاً طوال اليوم.", u: "clock", min: 0, max: 1439 },
+  { k: "web_booking_to_min",   g: "quick", when: "web_booking_hours_enabled", t: "يُغلق الحجز", h: "ما كُتب من طلبات قبل الإغلاق يُعالَج كالعادة، والحجوزات القائمة لا تُمسّ.", u: "clock", min: 0, max: 1439 },
 
   { k: "printer_timeout_ms",   g: "printer", t: "مهلة انقطاع الطابعة", h: "إن لم يصل من الطابعة شيء خلالها عُدّت غير متصلة.", u: "s", min: 5000, max: 300000 },
   { k: "web_printer_grace_ms", g: "printer", t: "إبقاء الحجز مفتوحاً بعد انقطاع الطابعة", h: "ثم يُغلق الحجز عبر الموقع حتى تعود الطابعة. القيمة 0 تُغلقه فوراً.", u: "min", min: 0, max: 3600000 },
@@ -935,13 +937,20 @@ function deviceSupports(k) {
 function cfgVal(k) { return cfg?.values?.[k]; }
 function newDfTiming() { return !!(st && st.values && typeof st.values === "object" && "tbl_margin_ms" in st.values); }
 function fieldShown(f) { return deviceSupports(f.k) && !(f.legacyDf && newDfTiming()); }
-function audioModeNow() {
-  const k = "audio_timing", devVal = st?.values?.[k];
+// مفتاح (0 أو 1) كما يظهر الآن في الصفحة: المعدَّل، ثم المحفوظ، ثم ما في الجهاز
+function switchNow(k) {
+  const devVal = st?.values?.[k];
   const v = (k in edits) ? (edits[k] === null ? devVal : edits[k]) : (hasCfg(k) ? cfgVal(k) : devVal);
   return Number(v) === 1 ? 1 : 0;
 }
+const audioModeNow = () => switchNow("audio_timing");
 function applyModeVisibility() {
   const m = audioModeNow();
+  // [HOURS-SWITCH] خانات لا معنى لها ومفتاحها معطّل (الجهاز الأقدم بلا مفتاح: تظهر دائماً)
+  for (const f of FIELDS.filter(f => f.when)) {
+    const el = document.querySelector(`.field[data-k="${f.k}"]`);
+    if (el) el.classList.toggle("hidden", deviceSupports(f.when) && !switchNow(f.when) && !invalid.has(f.k));
+  }
   document.querySelectorAll(".field[data-mode]").forEach(el => el.classList.toggle("hidden", Number(el.dataset.mode) !== m && !invalid.has(el.dataset.k)));
 }
 function hasCfg(k) { return cfg?.values && Object.prototype.hasOwnProperty.call(cfg.values, k); }
@@ -1017,7 +1026,7 @@ function renderDayStatus() {
   const last = Number(d.last_at) || 0, before = Number(d.before) || 0;
   const lastTxt = last ? `آخر تصفير: <b>${esc(fmtTime(last))}</b>${d.by === "panel" ? " من هذه اللوحة" : ""}` + (before ? `، وكان آخر رقم قبله <b>${before}</b>` : "") + "." : "";
   const warn = {
-    wait_printer: "حان تصفير اليوم، والجهاز ينتظر اتصال الطابعة.",
+    wait_printer: "حان تصفير اليوم والطابعة منقطعة، فسيُصفَّر حين تتصل." + (deviceSupports("daily_reset_no_printer") ? " ولتصفيره الآن من دونها فعّل «التصفير والطابعة منقطعة»." : ""),
     wait_clock:   "لم يعرف الجهاز الساعة بعد، فلا تصفير حتى يعرفها.",
     kept:         "بدأ العمل اليوم قبل أن يتيسّر التصفير، فبقي الترقيم متّصلاً حفظاً لدور الحاضرين.",
   }[d.state];
@@ -1224,7 +1233,7 @@ function markField(f, rewriteInput = false) {
     if (changed && edits[f.k] === null) inp.value = "";
     inp.placeholder = changed && edits[f.k] === null ? "قيمة الكود" : "";
   }
-  if (f.k === "audio_timing") applyModeVisibility();
+  if (f.k === "audio_timing" || f.k === "web_booking_hours_enabled") applyModeVisibility();
 }
 function refreshSettings() {
   // تعديل لم يُحفظ يبقى؛ وما حُفظ أو صار مطابقاً يُحذف من قائمة التعديلات
