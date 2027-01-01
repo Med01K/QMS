@@ -215,6 +215,51 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:10px 0 0}
   .fields,.grid{grid-template-columns:1fr}
   .f-row input[type=number]{width:110px}
 }
+
+/* ===== [TABS] 2027-01-01: أبواب خمسة، وكل خانة في سطر ===== */
+.tabs{position:sticky;top:0;z-index:15;display:flex;gap:4px;background:#fff;border-radius:14px;box-shadow:var(--shadow);padding:6px;margin-bottom:16px}
+.tabs button{flex:1;border:0;background:transparent;border-radius:10px;padding:10px 6px;font-size:14.5px;font-weight:800;color:var(--muted);cursor:pointer;display:flex;align-items:center;justify-content:center;gap:7px}
+.tabs button.on{background:var(--primary);color:#fff}
+.tabs .i{font-size:17px}.tabs button{position:relative}.tabs button.mark::after{content:"";position:absolute;top:6px;inset-inline-end:10px;width:9px;height:9px;border-radius:50%;background:var(--yellow)}#saveMsg{cursor:pointer;text-decoration:underline dotted;text-underline-offset:4px}
+#viewPanel [data-tab]{display:none}
+#viewPanel[data-view=home] [data-tab~=home],#viewPanel[data-view=voice] [data-tab~=voice],#viewPanel[data-view=printer] [data-tab~=printer],#viewPanel[data-view=ota] [data-tab~=ota],#viewPanel[data-view=sys] [data-tab~=sys]{display:block}
+.section-gap{display:none}.grid{gap:0 16px;align-items:start}.grid .card{margin-bottom:16px}
+#settingsWrap{display:contents}
+/* الحالة في سطرين */
+#statusCard{padding:14px}#statusCard h3,#statusCard .sub{display:none}
+#statusCard .stats{grid-template-columns:repeat(6,1fr);gap:8px}
+#statusCard .stat{padding:9px 11px}#statusCard .stat .k{font-size:12px}#statusCard .stat .v{font-size:16px!important;white-space:nowrap}
+#statusCard .stat .dot{width:9px;height:9px;box-shadow:none}
+/* الخانة سطر واحد، والشرح عند الحاجة */
+.fields{grid-template-columns:repeat(auto-fit,minmax(min(400px,100%),1fr));gap:0 28px}
+.field{border:0;border-bottom:1px solid var(--border);border-radius:0;padding:11px 2px;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:2px 12px}
+.field.changed{border-radius:10px;padding-inline:10px}
+.field .f-head{justify-content:flex-start;align-items:center;flex-wrap:wrap;min-width:0;gap:2px 8px}.field .f-head label{font-size:14.5px}
+.field .f-row{grid-column:2;grid-row:1}.field .f-row input[type=number],.field .f-row input[type=time]{width:96px;padding:6px 8px;font-size:15px}
+.field .f-row input[type=time]{width:126px}.field .f-row .unit{font-size:12px;min-width:34px}.field .st-text{display:none}
+.field .hint,.field .f-meta,.field .btn-reset,.field>div[style]{display:none}
+.field.open .hint,.field.open .f-meta{display:block;grid-column:1/-1;margin:2px 0}.field.open .btn-reset,.field.invalid .btn-reset{display:inline-block}.field .f-row{flex-wrap:wrap;justify-content:flex-end}
+.field .src{display:none}.field.changed .src{display:inline-block}.field .f-err:empty{display:none}.field .f-err{grid-column:1/-1}.field.hidden{display:none!important}
+.q{border:0;background:var(--bg);color:var(--muted);border-radius:50%;width:22px;height:22px;font-size:12px;font-weight:900;cursor:pointer;flex-shrink:0}
+details.adv{margin-top:12px}details.adv summary{cursor:pointer;font-size:13.5px;font-weight:800;color:var(--secondary)}
+/* الأكثر استعمالاً */
+.vol{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 2px;border-bottom:1px solid var(--border);font-size:14.5px;font-weight:800;min-height:56px;flex-wrap:wrap}
+.vol .r{display:flex;align-items:center;gap:10px;flex:1;justify-content:flex-end;min-width:200px}.vol input[type=range]{flex:1;max-width:320px;min-width:90px;height:28px;accent-color:var(--primary)}
+.vol b{min-width:24px;text-align:center;color:var(--primary);font-size:16px}.vol .btn{padding:7px 14px}.vol small{font-size:12px;color:var(--muted);font-weight:600}
+.acts3{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}.acts3 .btn{flex:1;text-align:center;text-decoration:none}
+.mini{font-size:12.5px;color:var(--muted);font-weight:600;margin:2px 0 6px;line-height:1.8}
+.title-form{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.title-form input{flex:1;min-width:180px;padding:9px 10px;border:1.5px solid var(--border);border-radius:10px;font-size:15px;font-weight:700;direction:ltr;text-align:left}
+@media (max-width:640px){
+  header{padding:10px 14px 13px}.head-inner{flex-wrap:nowrap;gap:10px}.head-inner>img{width:36px;height:36px}.head-title h1{font-size:15.5px;white-space:nowrap}.head-title p,.user-box span{display:none}.user-box{padding:4px}
+  main{padding:12px 12px 90px}
+  .sys-switch{flex-wrap:nowrap;width:100%}.sys-switch button{flex:1;padding:7px 6px;font-size:12.5px}.sys-switch .live{display:block;margin:0;font-size:11px}.sys-switch .live .dot{display:none}
+  .tabs{position:fixed;inset:auto 0 0 0;border-radius:0;margin:0;padding:4px 6px 6px;box-shadow:0 -3px 14px rgba(21,26,93,.12)}
+  .tabs button{flex-direction:column;gap:0;font-size:11.5px;padding:5px 2px}.tabs .i{font-size:19px;line-height:1.35}
+  body:has(.savebar.show) main{padding-bottom:190px}.savebar{bottom:66px;padding:9px 12px}.savebar small{display:none!important}
+  .card{padding:14px;margin-bottom:12px}#statusCard .stats{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}#statusCard .stat{padding:7px 8px;overflow:hidden}#statusCard .stat .v{font-size:13.5px!important;gap:4px}#statusCard .stat .k{font-size:10.5px;white-space:nowrap}
+  .fields{grid-template-columns:minmax(0,1fr)}.field .f-row{gap:6px;max-width:190px}.field .f-row input[type=number]{width:84px}.field .f-row input[type=time]~.unit{display:none}.field .f-head label{flex:0 1 auto;max-width:calc(100% - 30px)}.stats{grid-template-columns:1fr 1fr}
+}
 </style>
 </head>
 <body>
@@ -263,21 +308,26 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:10px 0 0}
   </div>
 
   <!-- اللوحة -->
-  <div class="hidden" id="viewPanel">
-    <div style="display:flex;gap:12px;align-items:flex-start;flex-wrap:wrap;justify-content:space-between;margin-bottom:18px">
+  <div class="hidden" id="viewPanel" data-view="home">
+    <div style="display:flex;gap:12px;align-items:flex-start;flex-wrap:wrap;justify-content:space-between;margin-bottom:12px">
       <div class="sys-switch" id="sysSwitch">
         <button data-sys="master">الجهاز الرئيسي ESP32</button>
         <button data-sys="gateway">نظام ESP32 + Atmega</button>
       </div>
-      <!-- [STATS] 2026-12-04 صفحة التقارير والإحصائيات -->
-      <a class="btn btn-yellow" href="ctl-wq8drky4-stats.html" style="text-decoration:none;padding:11px 18px;box-shadow:var(--shadow)">📊 التقارير والإحصائيات</a>
     </div>
 
     <div class="notice err hidden" id="permNotice"></div>
     <div class="notice warn hidden" id="connNotice">لا اتصال لهذه الصفحة بالإنترنت الآن، وما تراه هو آخر ما وصل. انتظر عودته قبل أن تغيّر شيئاً.</div>
 
-    <div class="grid">
-      <div class="card">
+    <!-- [TABS] كل بطاقة تحمل في data-tab الأبواب التي تظهر فيها -->
+    <nav class="tabs" id="tabs">
+      <button type="button" data-v="home" class="on"><span class="i">🏠</span>الرئيسية</button>
+      <button type="button" data-v="voice"><span class="i">🔊</span>الصوت</button>
+      <button type="button" data-v="printer"><span class="i">🖨️</span>الطابعة</button>
+      <button type="button" data-v="ota"><span class="i">⬆️</span>التحديث</button>
+      <button type="button" data-v="sys"><span class="i">⚙️</span>النظام</button>
+    </nav>
+    <div class="card" data-tab="home" id="statusCard">
         <h3>📡 حالة الطابور الآن</h3>
         <div class="sub">ما يراه الزبائن في الموقع، ويُحدَّث لحظةً بلحظة.</div>
         <div class="stats">
@@ -288,9 +338,12 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:10px 0 0}
           <div class="stat"><div class="k">آخر تذكرة صدرت</div><div class="v" id="qIssued">—</div></div>
           <div class="stat"><div class="k">آخر نبضة من الجهاز</div><div class="v" id="qSeen" style="font-size:14px">—</div></div>
         </div>
-      </div>
-
-      <div class="card">
+    </div>
+    <div id="settingsWrap"></div>
+    <!-- يظهر ما دامت بطاقة «الأكثر استعمالاً» غائبة: جهاز لم يتصل بعد أو نسخة قديمة جداً -->
+    <div id="homeLinks" data-tab="home"><div class="acts3" style="margin:0 0 16px"><a class="btn btn-yellow" href="ctl-wq8drky4-stats.html">📊 الإحصائيات</a></div></div>
+    <div class="grid">
+      <div class="card" data-tab="home sys" id="devCard">
         <h3>🧩 الجهاز وإعداداته</h3>
         <div class="sub" id="devSub">النسخة التي تعمل، وهل وصله آخر تعديل.</div>
         <div class="stats">
@@ -302,16 +355,14 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:10px 0 0}
       </div>
     </div>
 
-    <div class="section-gap"></div>
-    <div id="settingsWrap"></div>
 
     <div class="grid">
-      <div class="card">
+      <div class="card" data-tab="sys">
         <h3>🛠️ أدوات الجهاز</h3>
         <div class="sub">يقرأ الجهاز طلبك في غضون دقيقة تقريباً.</div>
         <div id="toolsWrap"></div>
       </div>
-      <div class="card">
+      <div class="card" data-tab="sys">
         <h3>📋 آخر تقرير من الجهاز</h3>
         <div class="sub" id="repSub">اطلب تقريراً من «أدوات الجهاز» ليظهر هنا.</div>
         <div id="reportWrap"><div class="empty">لا يوجد تقرير بعد.</div></div>
@@ -319,27 +370,38 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:10px 0 0}
     </div>
 
     <div class="section-gap"></div>
+    <!-- [TICKET-TITLE] اسم المؤسسة على التذكرة، وخيار الطابعة الحرارية -->
+    <div class="card" data-tab="printer">
+      <h3>🧾 التذكرة والطابعة الحرارية</h3>
+      <div id="titleBox" class="hidden">
+        <div class="mini">الاسم المطبوع أعلى كل تذكرة. على الطابعة الآن: <b id="titleNow">—</b></div>
+        <div class="title-form"><input id="titleIn" maxlength="32" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="Poste Cité El Amel"><button class="btn btn-primary" id="titleSend" type="button">حفظ الاسم</button></div>
+        <div class="f-err" id="titleErr"></div>
+      </div>
+      <div id="prnOptWrap"></div>
+    </div>
+
     <!-- [CAM-STATUS] 2026-11-28 كاميرا QR كما تبلّغ بها الطابعة (system_status/<النظام>/camera) -->
-    <div class="card">
+    <div class="card" data-tab="printer">
       <h3>📷 كاميرا QR</h3>
       <div class="sub" id="camSub">الكاميرا المتصلة بالطابعة، كما تبلّغ بها الطابعةُ الجهازَ الرئيسي.</div>
       <div id="camWrap"><div class="empty">…</div></div>
     </div>
 
     <!-- [PAIR] 2026-12-10 ربط الطابعة بالجهاز الرئيسي برمز مطابقة (system_config/<النظام>/pairing و system_status/<النظام>/pairing) -->
-    <div class="card">
+    <div class="card" data-tab="printer">
       <h3>🔗 ربط الطابعة</h3>
       <div class="sub">طابعة جديدة لا تحتاج كتابة عنوانها في الكود: افتح نافذة الربط، وشغّل الطابعة، ثم قارن الرمز الذي على شاشتها بالرمز هنا.</div>
       <div id="pairWrap"><div class="empty">…</div></div>
     </div>
 
-    <div class="card">
+    <div class="card" data-tab="ota">
       <h3>⬆️ تحديث البرنامج عن بُعد</h3>
       <div class="sub">اكتب اسم الملف كما رفعته في المستودع الخاص: ‎.bin‎ للأجهزة، و‎.ino.hex‎ للأتميجا. فينزّله الجهاز في أول لحظة خاملة ويُعيد التشغيل عليه.</div>
       <div id="otaWrap"></div>
     </div>
 
-    <div class="card">
+    <div class="card" data-tab="sys">
       <h3>📶 شبكة الإنترنت (WiFi)</h3>
       <div class="sub">الشبكة التي يتّصل بها الجهاز الرئيسي والطابعة. هذه البيانات سرّية، لا يقرؤها ولا يغيّرها أحدٌ غيرك.</div>
       <div class="wifi-grid">
@@ -358,7 +420,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:10px 0 0}
       <div class="notice info">يقرأ الجهاز الطلب في غضون دقيقة، فيرسل الشبكة الجديدة إلى الطابعة ثم يُعيد التشغيل عليها. فإن لم يتّصل بها رجع وحده إلى الشبكة السابقة، فإن تعذّرت فإلى الشبكة المكتوبة في الكود.</div>
     </div>
 
-    <div class="card">
+    <div class="card" data-tab="sys">
       <h3>🕘 سجلّ التعديلات</h3>
       <div class="sub">آخر ما غيّرته من هذه اللوحة، الأحدث أولاً.</div>
       <div id="logWrap"><div class="empty">لا شيء بعد.</div></div>
@@ -370,7 +432,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:10px 0 0}
 
 <div class="savebar" id="saveBar">
   <div class="in">
-    <div class="msg"><span id="saveMsg"></span><small id="saveSub">لن يصل شيء إلى الجهاز قبل أن تضغط «حفظ».</small></div>
+    <div class="msg"><span id="saveMsg" title="اضغط لتنتقل إلى الخانة"></span><small id="saveSub">لن يصل شيء إلى الجهاز قبل أن تضغط «حفظ».</small></div>
     <div class="acts">
       <button class="btn btn-ghost" id="btnDiscard">تراجع</button>
       <button class="btn btn-yellow" id="btnSave">حفظ وإرسال إلى الجهاز</button>
@@ -416,10 +478,10 @@ provider.setCustomParameters({ prompt: "select_account" });
 // unit: ms | s | min  (تُحفظ دائماً بالمللي ثانية)
 // =====================================================================
 const GROUPS = [
+  { id: "quick",   icon: "⚡", title: "الأكثر استعمالاً", sub: "" },
   { id: "voice",   icon: "🗣️", title: "إيقاع النداء الصوتي", sub: "كل قيمة هي الصمت الذي تسمعه في موضعها، ولا تؤثّر في غيرها." },
   { id: "busy",    icon: "🎚️", title: "شريحة الصوت DFPlayer (التوقيت وإشارة BUSY)", sub: "الكلمات تُوقَّت إمّا بجدول المدد وإمّا بإشارة BUSY، ولكلّ وضعٍ قيمه المستقلّة لا تمسّ الأخرى؛ فلا تظهر هنا إلا قيم الوضع المختار." },
   { id: "i2s",     icon: "🔊", title: "مكبّر الصوت (نسخ I2S)", sub: "فتح المكبّر وإغلاقه حول كل نداء." },
-  { id: "day",     icon: "🌅", title: "بداية اليوم", sub: "يبدأ الترقيم كلّ يوم من 1 ما دامت الطابعة متصلة. فإن كانت منقطعة بقيت الأرقام على حالها حتى تعود." },
   { id: "printer", icon: "🖨️", title: "الطابعة والحجز عبر الموقع", sub: "متى تُعدّ الطابعة منقطعة، وماذا يجري للحجز حينئذ." },
   { id: "power",   icon: "🌙", title: "توفير الطاقة", sub: "" },
 ];
@@ -453,17 +515,23 @@ const FIELDS = [
   { k: "audio_mute_tail_ms",   g: "i2s", t: "إغلاق المكبّر بعد النطق", h: "", u: "ms", min: 0, max: 1000 },
 
   // [DAILY-RESET] 2027-01-01: الساعة بالدقائق بعد منتصف الليل بتوقيت تونس (180 = 03:00)
-  { k: "daily_reset_enabled", g: "day", t: "البدء من 1 كلّ يوم", h: "مفعّل: تُصفَّر الأرقام مرّة في اليوم عند الساعة المختارة. معطّل: يستمرّ الترقيم من حيث انتهى.", bool: true, min: 0, max: 1 },
-  { k: "daily_reset_minute",  g: "day", t: "ساعة التصفير", h: "اختر ساعةً لا زبائن فيها. وإن كان الجهاز مطفأً عندها صفّر حين يُشغَّل وتتصل الطابعة. والحجوزات التي سبقت التصفير تُلغى.", u: "clock", min: 0, max: 1439 },
+  { k: "daily_reset_enabled", g: "quick", t: "البدء من 1 كلّ يوم", h: "مفعّل: تُصفَّر الأرقام مرّة في اليوم عند الساعة المختارة. معطّل: يستمرّ الترقيم من حيث انتهى.", bool: true, min: 0, max: 1 },
+  { k: "daily_reset_minute",  g: "quick", t: "ساعة التصفير", h: "بتوقيت تونس. اختر ساعةً لا زبائن فيها. وإن كان الجهاز مطفأً عندها صفّر حين يُشغَّل وتتصل الطابعة. والحجوزات التي سبقت التصفير تُلغى.", u: "clock", min: 0, max: 1439 },
+  // [BOOK-HOURS] 2027-01-01
+  { k: "web_booking_enabled",  g: "quick", t: "الحجز عبر الموقع", h: "معطّل: يختفي الحجز من الموقع، ويبقى تتبّع التذاكر الورقية. مفعّل: يُفتح في الساعات المختارة والطابعة متصلة.", bool: true, min: 0, max: 1 },
+  { k: "web_booking_from_min", g: "quick", t: "يُفتح الحجز", h: "الساعتان بتوقيت تونس. إن تساوت ساعتا الفتح والإغلاق بقي الحجز مفتوحاً طوال اليوم. واجعل الفتح بعد ساعة التصفير حتى لا يسقط حجزُ أحد.", u: "clock", min: 0, max: 1439 },
+  { k: "web_booking_to_min",   g: "quick", t: "يُغلق الحجز", h: "ما كُتب من طلبات قبل الإغلاق يُعالَج كالعادة، والحجوزات القائمة لا تُمسّ.", u: "clock", min: 0, max: 1439 },
+  { k: "offline_call_enabled", g: "quick", t: "النداء والطابعة منقطعة", h: "إن انقطعت الطابعة ولم يبقَ رقم معروف، ينادي «التالي» الرقم الذي بعد آخر رقم صدر، حتى لا يتعطّل الشبّاك.", bool: true, min: 0, max: 1 },
 
   { k: "printer_timeout_ms",   g: "printer", t: "مهلة انقطاع الطابعة", h: "إن لم يصل من الطابعة شيء خلالها عُدّت غير متصلة.", u: "s", min: 5000, max: 300000 },
   { k: "web_printer_grace_ms", g: "printer", t: "إبقاء الحجز مفتوحاً بعد انقطاع الطابعة", h: "ثم يُغلق الحجز عبر الموقع حتى تعود الطابعة. القيمة 0 تُغلقه فوراً.", u: "min", min: 0, max: 3600000 },
-  { k: "offline_call_enabled", g: "printer", t: "النداء والطابعة منقطعة", h: "إن انقطعت الطابعة ولم يبقَ رقم معروف، ينادي «التالي» الرقم الذي بعد آخر رقم صدر، حتى لا يتعطّل الشبّاك.", bool: true, min: 0, max: 1 },
 
   { k: "inactivity_sleep_timeout_ms", g: "power", t: "الدخول في وضع التوفير بعد خمول", h: "إن لم يُستعمل النظام هذه المدّة دخل وضع توفير الطاقة.", u: "min", min: 600000, max: 86400000 },
 ];
 const FIELD_BY_KEY = Object.fromEntries(FIELDS.map(f => [f.k, f]));
-const UNIT = { ms: { f: 1, n: "مللي ثانية" }, s: { f: 1000, n: "ثانية" }, min: { f: 60000, n: "دقيقة" }, clock: { f: 1, n: "بتوقيت تونس" } };
+const TAB_OF = { quick: "home", voice: "voice", busy: "voice", i2s: "voice", printer: "printer", power: "sys" };   // [TABS]
+const ADVANCED = ["df_guard_after_vol_ms", "df_guard_after_stop_ms", "vol_refresh_idle_ms", "busy_audio_min_low_ms", "busy_no_low_resend_ms", "busy_start_timeout_ms", "busy_stuck_extra_ms"];
+const UNIT = { ms: { f: 1, n: "م.ث" }, s: { f: 1000, n: "ثانية" }, min: { f: 60000, n: "دقيقة" }, clock: { f: 1, n: "بتوقيت تونس" } };
 const clockText = m => String(Math.floor(m / 60)).padStart(2, "0") + ":" + String(m % 60).padStart(2, "0");   // [DAILY-RESET]
 
 // [NO-REPLY] 2026-12-10 خيار الطابعة: system_config/<النظام>/printer_no_reply_ok، وحالته في system_status/<النظام>/printer_cfg
@@ -482,9 +550,9 @@ const SYSTEMS = {
       PRN_NOREPLY_TOGGLE,   // [NO-REPLY]
     ],
     ota: [
-      { k: "ota",         t: "الجهاز الرئيسي" },
-      { k: "ota_printer", t: "الطابعة" },
-      { k: "ota_camera",  t: "كاميرا QR" },
+      { k: "ota", t: "الجهاز الرئيسي", ph: "MasterV2.6.3-2.bin" },
+      { k: "ota_printer", t: "الطابعة", ph: "Printer_V1.14-2.bin" },
+      { k: "ota_camera", t: "كاميرا QR", ph: "QR_Camera_V1.1-2.bin" },
     ],
   },
   gateway: {
@@ -495,10 +563,10 @@ const SYSTEMS = {
       PRN_NOREPLY_TOGGLE,   // [NO-REPLY]
     ],
     ota: [
-      { k: "ota",         t: "بوابة ESP32" },
-      { k: "ota_atmega",  t: "Atmega" },
-      { k: "ota_printer", t: "الطابعة" },
-      { k: "ota_camera",  t: "كاميرا QR" },
+      { k: "ota", t: "بوابة ESP32", ph: "ESP32_QMS_V2.2-17.bin" },
+      { k: "ota_atmega", t: "Atmega", ph: "MasterV1.7-31.ino.hex" },
+      { k: "ota_printer", t: "الطابعة", ph: "Printer_V1.14-2.bin" },
+      { k: "ota_camera", t: "كاميرا QR", ph: "QR_Camera_V1.1-2.bin" },
     ],
   },
 };
@@ -639,8 +707,8 @@ function human(ms, f) {
   if (f && f.bool) return n ? "مفعّل" : "معطّل";
   if (f && f.u === "clock") return clockText(n);   // [DAILY-RESET]
   if (!f || f.u === "ms") {
-    if (Math.abs(n) >= 1000 && n % 100 === 0) return `${n} مللي ثانية (${(n / 1000).toLocaleString("en")} ث)`;
-    return `${n} مللي ثانية`;
+    if (Math.abs(n) >= 1000 && n % 100 === 0) return `${n} م.ث (${(n / 1000).toLocaleString("en")} ث)`;
+    return `${n} م.ث`;
   }
   const u = UNIT[f.u];
   const v = n / u.f;
@@ -744,7 +812,7 @@ function startGlobal() {
       : "تعذّرت قراءة إعدادات الشبكة: " + (e?.message || e);
   }));
   globalSubs.push(() => { clearTimeout(wifiHideTimer); wifiReveal = false; });
-  const tick = setInterval(() => { renderQueue(); renderDeviceTimes(); renderSysSwitch(); renderCamera(); }, 5000);
+  const tick = setInterval(() => { renderQueue(); renderDeviceTimes(); renderSysSwitch(); renderCamera(); renderQuick(); }, 5000);
   globalSubs.push(() => clearInterval(tick));
 }
 
@@ -755,6 +823,7 @@ async function switchSys(next, force = false) {
   sys = next;
   try { localStorage.setItem("qms_admin_sys", sys); } catch (e) {}
   edits = {}; invalid.clear(); updateSaveBar();
+  volDraft = null; titleDirty = false; quickShown = "";
   document.querySelectorAll("#sysSwitch button").forEach(b => b.classList.toggle("on", b.dataset.sys === sys));
   subs.forEach(u => u()); subs = [];
   cfg = null; st = null; cfgLoaded = stLoaded = false;
@@ -763,11 +832,11 @@ async function switchSys(next, force = false) {
   pairSentAt = 0;   // [PAIR]
   subs.push(onValue(ref(db, "system_config/" + sys), s => {
     cfg = s.val() || {}; cfgLoaded = true;
-    refreshSettings(); renderDevice(); renderTools(); renderOta();
+    refreshSettings(); renderDevice(); renderTools(); renderOta(); renderQuick(); renderTitle();
   }, permError));
   subs.push(onValue(ref(db, "system_status/" + sys), s => {
     st = s.val() || {}; stLoaded = true;
-    buildSettings(); renderDevice(); renderOta(); renderReport(); renderTools(); renderCamera(); renderBusyStatus(); renderDayStatus(); renderPair();
+    buildSettings(); renderDevice(); renderOta(); renderReport(); renderTools(); renderCamera(); renderBusyStatus(); renderDayStatus(); renderQuick(); renderTitle(); renderPair();
   }, permError));
 }
 document.querySelectorAll("#sysSwitch button").forEach(b => b.onclick = () => switchSys(b.dataset.sys));
@@ -881,7 +950,7 @@ let builtFor = "";
 function buildSettings() {
   if (!stLoaded) {   // كانت تظهر خانات كل النسخ لحظةً (أو طويلاً على شبكة ضعيفة) ثم تختفي
     builtFor = "";
-    $("settingsWrap").innerHTML = '<div class="card"><div class="empty">تُقرأ إعدادات الجهاز…</div></div>';
+    $("settingsWrap").innerHTML = '<div class="card" data-tab="home voice printer"><div class="empty">تُقرأ إعدادات الجهاز…</div></div>';
     return;
   }
   const supportKey = sys + "|" + FIELDS.map(f => fieldShown(f) ? 1 : 0).join("");
@@ -893,16 +962,25 @@ function buildSettings() {
     if (!fs.length) continue;
     const card = document.createElement("div");
     card.className = "card";
+    card.dataset.tab = TAB_OF[g.id] || "sys";
     card.innerHTML = `<h3>${g.icon} ${esc(g.title)}</h3>${g.sub ? `<div class="sub">${esc(g.sub)}</div>` : '<div style="height:10px"></div>'}`
       + (g.id === "busy" ? '<div id="busyStatus"></div>' : "")   // [TABLE-MODE]
-      + (g.id === "day" ? '<div id="dayStatus"></div>' : "")     // [DAILY-RESET]
-      + '<div class="fields"></div>';
+      + (g.id === "quick" ? '<div id="dayStatus"></div><div id="volRow"></div>' : "")
+      + '<div class="fields"></div>'
+      + (g.id === "quick" ? '<div class="acts3" id="quickActs"></div>' : "");
     const grid = card.querySelector(".fields");
-    for (const f of fs) grid.appendChild(fieldEl(f));
+    for (const f of fs.filter(f => !ADVANCED.includes(f.k))) grid.appendChild(fieldEl(f));
+    const adv = fs.filter(f => ADVANCED.includes(f.k));
+    if (adv.length) {
+      const d = document.createElement("details");
+      d.className = "adv"; d.innerHTML = '<summary>قيم متقدّمة</summary><div class="fields"></div>';
+      for (const f of adv) d.lastElementChild.appendChild(fieldEl(f));
+      card.appendChild(d);
+    }
     wrap.appendChild(card);
   }
-  if (!wrap.children.length) wrap.innerHTML = '<div class="card"><div class="empty">لا توجد إعدادات معروفة لهذا النظام بعد.</div></div>';
-  refreshSettings();
+  if (!wrap.children.length) wrap.innerHTML = '<div class="card" data-tab="home voice printer"><div class="empty">لا توجد إعدادات معروفة لهذا النظام بعد.</div></div>';
+  refreshSettings(); renderQuick();
 }
 
 // [TABLE-MODE] حالة إشارة BUSY كما يبلّغ بها الجهاز (system_status/<النظام>/busy)
@@ -937,16 +1015,119 @@ function renderDayStatus() {
   const d = st?.daily_reset;
   if (!d || typeof d !== "object") { box.innerHTML = ""; return; }
   const last = Number(d.last_at) || 0, before = Number(d.before) || 0;
-  const lastTxt = last ? `آخر تصفير: <b>${esc(fmtTime(last))}</b>` + (before ? `، وكان آخر رقم صدر قبله <b>${before}</b>` : "") : "لم يجرِ تصفير بعد.";
-  const S = {
-    ok:           ["g", "الترقيم يسير كما ينبغي، والتصفير القادم في ساعته."],
-    wait_printer: ["o", "حان التصفير، والجهاز ينتظر اتصال الطابعة."],
-    wait_clock:   ["o", "لم يعرف الجهاز الساعة بعد، فلا تصفير حتى يعرفها."],
-    kept:         ["o", "بدأ العمل اليوم قبل أن يتيسّر التصفير، فبقي الترقيم متّصلاً حفظاً لدور الحاضرين."],
-    off:          ["", "التصفير اليوميّ معطّل."],
-  }[d.state] || ["", ""];
-  box.innerHTML = `<div class="notice info" style="margin:0 0 12px;line-height:1.9"><span class="dot ${S[0]}" style="margin-inline-end:8px"></span>${S[1]}<br>${lastTxt}</div>`;
+  const lastTxt = last ? `آخر تصفير: <b>${esc(fmtTime(last))}</b>${d.by === "panel" ? " من هذه اللوحة" : ""}` + (before ? `، وكان آخر رقم قبله <b>${before}</b>` : "") + "." : "";
+  const warn = {
+    wait_printer: "حان تصفير اليوم، والجهاز ينتظر اتصال الطابعة.",
+    wait_clock:   "لم يعرف الجهاز الساعة بعد، فلا تصفير حتى يعرفها.",
+    kept:         "بدأ العمل اليوم قبل أن يتيسّر التصفير، فبقي الترقيم متّصلاً حفظاً لدور الحاضرين.",
+  }[d.state];
+  box.innerHTML = (warn ? `<div class="notice warn" style="margin:0 0 8px">${warn}</div>` : "") + (lastTxt ? `<div class="mini">${lastTxt}</div>` : "");
 }
+
+// =====================================================================
+// [PANEL-CMD] 2027-01-01: مستوى الصوت و«صفّر الآن». أمران بمعرّف: ينفّذهما الجهاز مرّة واحدة خلال دقيقة
+// =====================================================================
+let volDraft = null;      // ما اختاره صاحب النظام ولم يُرسل
+const cmdId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+const needOnline = () => { if (!online) toast("لا اتصال بالإنترنت الآن، فلم يُرسَل شيء. أعِد المحاولة حين يعود.", "err"); return online; };
+function renderQuick() { renderVolume(); renderQuickActs(); $("homeLinks").classList.toggle("hidden", !!$("quickActs")); }
+function renderVolume() {
+  const box = $("volRow");
+  if (!box) return;
+  const now = st?.volume?.v;
+  if (typeof now !== "number") { box.innerHTML = ""; volDraft = null; return; }   // نسخة أقدم لا تعرف هذا الأمر
+  if (!box.firstChild) {
+    box.innerHTML = '<div class="vol"><span>مستوى الصوت<br><small></small></span><span class="r"><input type="range" min="0" max="30" step="1" aria-label="مستوى الصوت"><b></b><button class="btn btn-yellow" type="button">طبّق</button></span></div>';
+    const r = box.querySelector("input");
+    r.oninput = () => { volDraft = Number(r.value); renderVolume(); };
+    box.querySelector("button").onclick = sendVolume;
+  }
+  const c = cfg?.volume, age = nowServer() - (Number(c?.at) || 0);
+  const waiting = !!c && c.v !== now && age < 120000 && (Number(c.at) || 0) > (Number(st.volume.at) || 0);
+  if (volDraft === now) volDraft = null;
+  const shown = volDraft ?? (waiting ? c.v : now);
+  const r = box.querySelector("input");
+  if (Number(r.value) !== shown) r.value = shown;
+  box.querySelector("b").textContent = shown;
+  box.querySelector("small").textContent = volDraft !== null ? `على الجهاز الآن: ${now}` : waiting ? "أُرسل، ويصل خلال دقيقة" : "من 0 إلى 30";
+  box.querySelector("button").classList.toggle("hidden", volDraft === null);
+}
+async function sendVolume() {
+  if (volDraft === null || !needOnline()) return;
+  const v = volDraft, from = st?.volume?.v;
+  try {
+    await set(ref(db, `system_config/${sys}/volume`), { id: cmdId(), v, at: serverTimestamp() });
+    volDraft = null;
+    await addLog({ type: "volume", from, to: v });
+    toast("أُرسل مستوى الصوت، ويعمل به الجهاز خلال دقيقة.", "ok");
+  } catch (e) { permError(e); toast("لم يُرسَل مستوى الصوت.", "err"); }
+  renderVolume();
+}
+let quickShown = "";
+function renderQuickActs() {
+  const box = $("quickActs");
+  if (!box) return;
+  const can = st?.daily_reset?.now_ok === true;
+  const at = Number(cfg?.reset_now?.at) || 0;
+  const waiting = can && at > (Number(st.daily_reset.last_at) || 0) && nowServer() - at < 600000;
+  const html = (can ? `<button class="btn btn-danger" type="button" id="btnResetNow" ${waiting ? "disabled" : ""}>${waiting ? "بانتظار الجهاز…" : "صفّر الأرقام الآن"}</button>` : "")
+    + `<button class="btn btn-ghost" type="button" id="btnGoReport">📋 التقرير</button><a class="btn btn-yellow" href="ctl-wq8drky4-stats.html">📊 الإحصائيات</a>`;
+  if (html === quickShown && box.children.length) return;
+  quickShown = html;
+  box.innerHTML = html;
+  $("btnGoReport").onclick = () => { showTab("sys"); $("reportWrap").closest(".card").scrollIntoView({ block: "center" }); };
+  if (can) $("btnResetNow").onclick = async () => {
+    const iss = Number(queue?.last_issued_ticket) || 0, cur = Number(queue?.current_ticket) || 0;
+    if (!(await confirmBox("تصفير الأرقام الآن؟",
+      `آخر تذكرة صدرت ${iss}، والرقم المنادى ${cur}. بعد التصفير تبدأ التذاكر من 1، وتُلغى حجوزات الموقع، ويضيع دور من بيده تذكرة الآن. لا رجوع عن ذلك.`, "نعم، صفّر"))) return;
+    if (!needOnline()) return;
+    try {
+      await set(ref(db, `system_config/${sys}/reset_now`), { id: cmdId(), at: serverTimestamp() });
+      await addLog({ type: "reset_now", from: iss });
+      toast("أُرسل الطلب، ويصفّر الجهاز في أول لحظة لا نداء فيها.", "ok");
+    } catch (e) { permError(e); toast("لم يُرسَل الطلب.", "err"); }
+    renderQuickActs();
+  };
+}
+
+// [TICKET-TITLE] اسم المؤسسة على التذكرة: system_config/<النظام>/ticket_title، وما تطبعه الطابعة في printer_cfg/title
+let titleDirty = false;
+function titleError(t) {
+  if (!/^[\x20-\x7E\u00C0-\u00FF]*$/.test(t)) return "الطابعة تكتب الحروف اللاتينية والفرنسية فقط.";
+  if (/["\\]/.test(t)) return "احذف علامة التنصيص أو الشرطة المائلة.";
+  if (bytes(t) > 32) return "الاسم أطول من سطر التذكرة (الحرف ذو العلامة مثل é يُحسب حرفين).";
+  return "";
+}
+function renderTitle() {
+  const t = st?.printer_cfg?.title, want = cfg?.ticket_title;
+  $("titleBox").classList.toggle("hidden", typeof t !== "string");
+  if (typeof t !== "string") return;
+  $("titleNow").textContent = t + (typeof want === "string" && want && want !== t ? "  (الجديد في الطريق)" : "");
+  if (!titleDirty && document.activeElement !== $("titleIn")) $("titleIn").value = want || t;
+}
+$("titleIn").addEventListener("input", () => { titleDirty = true; $("titleErr").textContent = titleError($("titleIn").value.trim()); });
+$("titleSend").onclick = async () => {
+  const t = $("titleIn").value.trim(), err = titleError(t);
+  $("titleErr").textContent = err;
+  if (err || !needOnline()) return;
+  try {
+    await set(ref(db, `system_config/${sys}/ticket_title`), t);
+    titleDirty = false;
+    await addLog({ type: "title", to: t });
+    toast(t ? "حُفظ الاسم، ويصل إلى الطابعة خلال دقيقة تقريباً." : "سيعود الاسم المكتوب في كود الطابعة.", "ok");
+  } catch (e) { permError(e); toast("لم يُحفظ الاسم.", "err"); }
+  renderTitle();
+};
+
+// [TABS]
+function showTab(v) {
+  $("viewPanel").dataset.view = v;
+  document.querySelectorAll("#tabs button").forEach(b => b.classList.toggle("on", b.dataset.v === v));
+  try { sessionStorage.setItem("qms_admin_tab", v); } catch (e) {}
+  window.scrollTo(0, 0);
+}
+document.querySelectorAll("#tabs button").forEach(b => b.onclick = () => showTab(b.dataset.v));
+try { const v = sessionStorage.getItem("qms_admin_tab"); if (v && document.querySelector(`#tabs [data-v="${v}"]`)) showTab(v); } catch (e) {}
 
 function fieldEl(f) {
   const el = document.createElement("div");
@@ -960,7 +1141,7 @@ function fieldEl(f) {
       + (f.min < 0 ? '<button class="btn-sign" type="button" title="موجب أو سالب" aria-label="موجب أو سالب">±</button>' : "")   // [ANDROID] لوحة أرقام الهاتف قد تخلو من السالب
       + `<span class="unit">${UNIT[f.u].n}</span>`;
   el.innerHTML = `
-    <div class="f-head"><label>${esc(f.t)}</label><span class="pill src"></span></div>
+    <div class="f-head"><label>${esc(f.t)}</label><button class="q" type="button" aria-label="شرح ${esc(f.t)}">؟</button><span class="pill src"></span></div>
     ${f.h ? `<p class="hint">${esc(f.h)}</p>` : '<div style="height:8px"></div>'}
     <div class="f-row">${input}<button class="btn-reset" type="button" title="حذف القيمة المخصّصة والعمل بالقيمة المكتوبة في الكود">↺ قيمة الكود</button></div>
     <div class="f-meta"><span class="now"></span>${lim ? " · " + lim : ""}</div>
@@ -973,6 +1154,7 @@ function fieldEl(f) {
   });
   else inp.addEventListener("input", () => onEditNumber(f, inp.value));
   el.querySelector(".btn-reset").onclick = () => onReset(f);
+  el.querySelector(".q").onclick = () => el.classList.toggle("open");
   const sign = el.querySelector(".btn-sign");   // [ANDROID]
   if (sign) sign.onclick = () => {
     const n = Number(inp.value);
@@ -1020,6 +1202,7 @@ function markField(f, rewriteInput = false) {
   const custom = changed ? edits[f.k] !== null : hasCfg(f.k);
   el.classList.toggle("changed", changed);
   el.classList.toggle("invalid", invalid.has(f.k));
+  if (invalid.has(f.k) && el.closest("details")) el.closest("details").open = true;
   const src = el.querySelector(".src");
   if (changed) { src.className = "pill o src"; src.textContent = edits[f.k] === null ? "سيعود إلى قيمة الكود" : "تعديل لم يُحفظ"; }
   else if (custom) { src.className = "pill b src"; src.textContent = "قيمة مخصّصة"; }
@@ -1062,7 +1245,16 @@ function updateSaveBar() {
     $("saveMsg").textContent = n === 1 ? "تعديل واحد لم يُحفظ" : n === 2 ? "تعديلان لم يُحفظا" : `${n} تعديلات لم تُحفظ`;
   }
   $("btnSave").disabled = bad > 0 || n === 0;
+  // [TABS] نقطة على كل باب فيه تعديل لم يُحفظ أو خطأ
+  const marked = new Set([...Object.keys(edits), ...invalid].map(k => TAB_OF[FIELDS.find(f => f.k === k)?.g]));
+  document.querySelectorAll("#tabs button").forEach(b => b.classList.toggle("mark", marked.has(b.dataset.v)));
 }
+$("saveMsg").onclick = () => {
+  const k = [...invalid][0] || Object.keys(edits)[0], el = k && document.querySelector(`.field[data-k="${k}"]`);
+  if (!el) return;
+  showTab(TAB_OF[FIELDS.find(f => f.k === k).g]);
+  el.scrollIntoView({ block: "center" });
+};
 $("btnDiscard").onclick = () => { edits = {}; invalid.clear(); FIELDS.forEach(f => { markField(f, true); const e = document.querySelector(`.field[data-k="${f.k}"] .f-err`); if (e) e.textContent = ""; }); updateSaveBar(); };
 $("btnSave").onclick = async () => {
   const keys = Object.keys(edits);
@@ -1094,11 +1286,12 @@ window.addEventListener("beforeunload", e => { if (Object.keys(edits).length) { 
 function renderTools() {
   const wrap = $("toolsWrap");
   const S = SYSTEMS[sys];
-  let html = "";
+  let html = "", prnHtml = "";
   for (const t of S.toggles) {
     const on = cfg?.[t.k] === true;
-    html += `<div class="tool-row"><div><div class="t">${esc(t.t)}</div><div class="d">${esc(t.d)}</div>${t.prnCfg ? prnCfgStatusHtml() : ""}</div>
+    const row = `<div class="tool-row"><div><div class="t">${esc(t.t)}</div><div class="d">${esc(t.d)}</div>${t.prnCfg ? prnCfgStatusHtml() : ""}</div>
       <label class="switch"><input type="checkbox" data-tog="${t.k}" ${on ? "checked" : ""} ${cfgLoaded ? "" : "disabled"}><span class="slider"></span></label></div>`;
+    if (t.prnCfg) prnHtml += row; else html += row;
   }
   const repPending = cfg?.report === true;
   const rstPending = cfg?.restart === true;
@@ -1107,8 +1300,9 @@ function renderTools() {
   html += `<div class="tool-row"><div><div class="t">إعادة تشغيل الجهاز</div><div class="d">${rstPending ? "طُلبت إعادة التشغيل، وستجري في أول لحظة خاملة…" : "تجري في أول لحظة لا نداء فيها، فلا تنقطع جملة وهي تُقال."}</div></div>
     <button class="btn btn-danger" id="btnRestart" ${rstPending || !cfgLoaded ? "disabled" : ""}>${rstPending ? "بانتظار الجهاز" : "أعِد التشغيل"}</button></div>`;
   wrap.innerHTML = html;
+  $("prnOptWrap").innerHTML = prnHtml;
 
-  wrap.querySelectorAll("[data-tog]").forEach(inp => inp.onchange = async () => {
+  document.querySelectorAll("#toolsWrap [data-tog], #prnOptWrap [data-tog]").forEach(inp => inp.onchange = async () => {
     const k = inp.dataset.tog, v = inp.checked;
     const isPrn = k === PRN_NOREPLY_TOGGLE.k;   // [NO-REPLY]
     if (isPrn && v && !(await confirmBox("تفعيل «الطابعة لا ترد = سليمة»؟",
@@ -1399,7 +1593,7 @@ function renderOta(force = false) {
       ${s.error ? (ATM_WAIT_WHY[s.error] ? `<div class="ota-line">${esc(ATM_WAIT_WHY[s.error])}</div>` : `<div class="ota-line" style="color:var(--red)">${esc(s.error)}</div>`) : ""}
       ${prog !== null ? `<div class="progress"><div style="width:${Math.min(100, prog)}%"></div></div>` : ""}
       <div class="ota-form">
-        <input data-ota="${o.k}" placeholder="${otaIsHex(o.k) ? "MasterV1.7.ino.hex" : "MasterV2.6.4.bin"}" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false">
+        <input data-ota="${o.k}" placeholder="${o.ph}" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false">
         <button class="btn btn-primary" data-ota-go="${o.k}" ${cfgLoaded ? "" : "disabled"}>ابدأ التحديث</button>
         ${want ? `<button class="btn btn-ghost" data-ota-clear="${o.k}">امسح الطلب</button>` : ""}
       </div>
@@ -1586,6 +1780,9 @@ function renderLog(items) {
     else if (it.type === "wifi") body = `تغيير شبكة الإنترنت إلى <span class="mono">${esc(it.to)}</span>`;
     else if (it.type === "wifi_cancel") body = "إلغاء طلب تغيير شبكة الإنترنت";
     else if (it.type === "ota") body = it.to ? `تحديث ${esc(OTA_NAMES[it.key] || it.key)} إلى <span class="mono">${esc(it.to)}</span>` : `مسح طلب تحديث ${esc(OTA_NAMES[it.key] || it.key)}`;
+    else if (it.type === "volume") body = `مستوى الصوت: ${esc(it.from ?? "—")} ← <b>${esc(it.to)}</b>`;
+    else if (it.type === "reset_now") body = `تصفير الأرقام من اللوحة (كان آخر رقم ${esc(it.from ?? "—")})`;
+    else if (it.type === "title") body = it.to ? `اسم المؤسسة على التذكرة: <span class="mono">${esc(it.to)}</span>` : "العودة إلى اسم المؤسسة المكتوب في كود الطابعة";
     else if (it.type === "fuses") body = `كتابة فيوزات Atmega: <span class="mono">${esc(it.to)}</span>`;
     else if (it.type === "clean") body = `حذف قيم لا عمل لها: <span class="mono">${esc(it.to)}</span>`;
     else body = esc(it.type || "");
